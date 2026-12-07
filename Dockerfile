@@ -11,8 +11,9 @@ FROM nginx:1.27-alpine AS runner
 ENV PORT=80
 
 COPY nginx.conf.template /etc/nginx/templates/default.conf.template
+COPY docker-start.sh /docker-start.sh
+RUN chmod +x /docker-start.sh
 COPY --from=builder /app/dist /usr/share/nginx/html
 
 EXPOSE 80
-ENTRYPOINT []
-CMD ["/bin/sh", "-c", "echo \"Listening on port ${PORT}\" && envsubst '${PORT}' < /etc/nginx/templates/default.conf.template > /etc/nginx/conf.d/default.conf && exec nginx -g 'daemon off;'"]
+CMD ["/bin/sh", "/docker-start.sh"]
