@@ -25,4 +25,4 @@ npm run lint
 npm run build
 ```
 
-SPA routing rewrites are configured for Pxxl (`pxxl.toml`), Vercel (`vercel.json`), and Netlify/Cloudflare Pages (`public/_redirects`).
+SPA routing is configured in `pxxl.toml`.
