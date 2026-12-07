@@ -12,6 +12,7 @@ export default defineConfig(({ mode }) => {
     : undefined;
 
   return {
+    base: "/",
     plugins: [react()],
     server: serverHosts ? { allowedHosts: serverHosts } : undefined,
     preview: previewHosts ? { allowedHosts: previewHosts } : undefined,

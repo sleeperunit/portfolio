@@ -3,6 +3,7 @@ import { Link, Navigate, useParams } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { DOCS_CONFIG } from "../docsData";
+import { SITE_URL, useDocumentMeta } from "../hooks/useDocumentMeta";
 import { useViewNavigate } from "../hooks/useViewNavigate";
 import { Button } from "../components/Button";
 import { CodeBlock } from "../components/CodeBlock";
@@ -34,6 +35,49 @@ export const Docs: React.FC = () => {
     pageId && projectConfig.pages.some((p) => p.id === pageId)
       ? pageId
       : projectConfig.pages[0].id;
+  const currentPage =
+    projectConfig.pages.find((p) => p.id === validPageId) ??
+    projectConfig.pages[0];
+
+  useDocumentMeta({
+    title: `${currentPage.title} | ${projectConfig.name} Docs | sleeperunit`,
+    description: `Technical documentation for ${projectConfig.name}: ${currentPage.title}. Written by Precious Iheanyi (sleeperunit).`,
+    path: `/docs/${validProjectId}/${validPageId}`,
+    type: "article",
+    jsonLd: [
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        headline: `${projectConfig.name} - ${currentPage.title}`,
+        url: `${SITE_URL}/docs/${validProjectId}/${validPageId}`,
+        author: {
+          "@type": "Person",
+          name: "Precious Iheanyi",
+          alternateName: "sleeperunit",
+          url: `${SITE_URL}/`,
+        },
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: projectConfig.name,
+            item: `${SITE_URL}/projects/${validProjectId}`,
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: currentPage.title,
+            item: `${SITE_URL}/docs/${validProjectId}/${validPageId}`,
+          },
+        ],
+      },
+    ],
+  });
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -47,10 +91,6 @@ export const Docs: React.FC = () => {
       <Navigate to={`/docs/${validProjectId}/${validPageId}`} replace />
     );
   }
-
-  const currentPage =
-    projectConfig.pages.find((p) => p.id === validPageId) ??
-    projectConfig.pages[0];
 
   const allPages = PROJECT_KEYS.flatMap((pKey) =>
     DOCS_CONFIG[pKey].pages.map((p) => ({

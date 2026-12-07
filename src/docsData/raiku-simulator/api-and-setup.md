@@ -37,7 +37,7 @@ AOT_DURATION_SEC=35
 
 ## REST API Reference
 
-| Group | Method & Path | Description |
+| Group | Method and Path | Description |
 | :--- | :--- | :--- |
 | Health | `GET /health` | Service health check |
 | Session | `POST /sessions` | Create or validate `raiku_session` cookie |

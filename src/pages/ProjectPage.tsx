@@ -1,16 +1,17 @@
 import React from "react";
 import { useParams } from "react-router-dom";
 import { PORTFOLIO } from "../data";
-import { DOCS_CONFIG } from "../docsData";
+import { SITE_URL, useDocumentMeta } from "../hooks/useDocumentMeta";
 import { useViewNavigate } from "../hooks/useViewNavigate";
 import { Button } from "../components/Button";
 import { CodeBlock } from "../components/CodeBlock";
-import { Reveal } from "../components/Reveal";
 import {
-  ArrowLeftIcon,
-  ArrowRightIcon,
-  ArrowUpRightIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  GridIndexIcon,
 } from "../components/Icons";
+import { ProjectIconLinks } from "../components/blueprint/ProjectIconLinks";
+import { Reveal } from "../components/Reveal";
 
 export const ProjectPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -18,6 +19,57 @@ export const ProjectPage: React.FC = () => {
 
   const projectIndex = PORTFOLIO.projects.findIndex((p) => p.id === id);
   const project = projectIndex >= 0 ? PORTFOLIO.projects[projectIndex] : null;
+
+  useDocumentMeta(
+    project
+      ? {
+          title: `${project.name} | Precious Iheanyi (sleeperunit)`,
+          description: project.desc,
+          path: `/projects/${project.id}`,
+          type: "article",
+          jsonLd: [
+            {
+              "@context": "https://schema.org",
+              "@type": "SoftwareSourceCode",
+              name: project.name,
+              description: project.desc,
+              url: `${SITE_URL}/projects/${project.id}`,
+              codeRepository: project.github,
+              programmingLanguage: project.tags,
+              author: {
+                "@type": "Person",
+                name: PORTFOLIO.name,
+                alternateName: PORTFOLIO.handle,
+                url: `${SITE_URL}/`,
+              },
+            },
+            {
+              "@context": "https://schema.org",
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                {
+                  "@type": "ListItem",
+                  position: 1,
+                  name: "Home",
+                  item: `${SITE_URL}/`,
+                },
+                {
+                  "@type": "ListItem",
+                  position: 2,
+                  name: project.name,
+                  item: `${SITE_URL}/projects/${project.id}`,
+                },
+              ],
+            },
+          ],
+        }
+      : {
+          title: "Project Not Found | Precious Iheanyi (sleeperunit)",
+          description: "The requested project entry could not be found.",
+          path: id ? `/projects/${id}` : "/projects",
+          robots: "noindex, nofollow",
+        },
+  );
 
   if (!project) {
     return (
@@ -30,7 +82,7 @@ export const ProjectPage: React.FC = () => {
           Inspect the main portfolio ledger or browse all project documentation.
         </p>
         <Button variant="primary" onClick={() => viewNavigate("/")}>
-          <ArrowLeftIcon /> Back to Portfolio
+          Back to Portfolio
         </Button>
       </div>
     );
@@ -44,20 +96,31 @@ export const ProjectPage: React.FC = () => {
       : null;
 
   const techList = project.tech.split(",").map((s) => s.trim());
-  const docsConfig = DOCS_CONFIG[project.id];
+  const rustIsCargoCli =
+    project.installation?.rust?.trim().startsWith("cargo ") ?? false;
 
   return (
     <div>
       <section className="detail-hero">
         <div className="container">
-          <button
-            type="button"
-            className="back-link"
-            onClick={() => viewNavigate("/#projects")}
-          >
-            <ArrowLeftIcon size={14} />
-            <span>Back to Selected Work</span>
-          </button>
+          <div style={{ marginBottom: "1.5rem" }}>
+            <button
+              type="button"
+              className="bp-proj-icon-link is-compact"
+              aria-label="Back to Selected Work"
+              onClick={() => viewNavigate("/#projects")}
+            >
+              <span className="bp-radar-ring bp-radar-1" aria-hidden="true" />
+              <span className="bp-radar-ring bp-radar-2" aria-hidden="true" />
+              <span className="bp-radar-ring bp-radar-3" aria-hidden="true" />
+              <span className="bp-social-glyph">
+                <GridIndexIcon size={19} />
+              </span>
+              <span className="bp-icon-tooltip is-right" aria-hidden="true">
+                Back to Work
+              </span>
+            </button>
+          </div>
 
           <div className="detail-meta-strip">
             <span className="detail-kind-badge">
@@ -80,46 +143,14 @@ export const ProjectPage: React.FC = () => {
           </h1>
 
           <p className="detail-summary">{project.desc}</p>
+          {project.detail && (
+            <p className="detail-summary" style={{ marginTop: "12px" }}>
+              {project.detail}
+            </p>
+          )}
 
           <div className="detail-cta-row">
-            {project.url && (
-              <a href={project.url} target="_blank" rel="noopener noreferrer">
-                <Button variant="accent">
-                  Live Demo <ArrowUpRightIcon size={14} />
-                </Button>
-              </a>
-            )}
-            <a href={project.github} target="_blank" rel="noopener noreferrer">
-              <Button variant="primary">
-                GitHub Repo <ArrowUpRightIcon size={14} />
-              </Button>
-            </a>
-            {project.docsPath && (
-              <Button
-                variant="secondary"
-                onClick={() => viewNavigate(project.docsPath!)}
-              >
-                View Docs <ArrowRightIcon size={14} />
-              </Button>
-            )}
-            {project.crates && (
-              <a
-                href={project.crates}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Button variant="secondary">
-                  Crates.io <ArrowUpRightIcon size={14} />
-                </Button>
-              </a>
-            )}
-            {project.pypi && (
-              <a href={project.pypi} target="_blank" rel="noopener noreferrer">
-                <Button variant="secondary">
-                  PyPI <ArrowUpRightIcon size={14} />
-                </Button>
-              </a>
-            )}
+            <ProjectIconLinks project={project} />
           </div>
         </div>
       </section>
@@ -127,15 +158,12 @@ export const ProjectPage: React.FC = () => {
       <section className="detail-section">
         <div className="container">
           <div className="detail-section-title">
-            01. Core Features and Capabilities
+            Core Features and Capabilities
           </div>
           <div className="features-grid">
             {project.features.map((feat, idx) => (
               <Reveal key={feat.title} delay={idx * 0.04}>
                 <div className="feature-card">
-                  <div className="feature-num">
-                    {String(idx + 1).padStart(2, "0")}.
-                  </div>
                   <h2 className="feature-title">{feat.title}</h2>
                   <p className="feature-desc">{feat.desc}</p>
                 </div>
@@ -148,9 +176,7 @@ export const ProjectPage: React.FC = () => {
       {project.installation && (
         <section className="detail-section">
           <div className="container">
-            <div className="detail-section-title">
-              02. Installation and Setup
-            </div>
+            <div className="detail-section-title">Installation and Setup</div>
             <div className="stack-list">
               {project.installation.python && (
                 <CodeBlock
@@ -161,14 +187,14 @@ export const ProjectPage: React.FC = () => {
               )}
               {project.installation.rust && (
                 <CodeBlock
-                  title="Cargo.toml"
-                  language="toml"
+                  title="Rust / Cargo"
+                  language={rustIsCargoCli ? "bash" : "toml"}
                   code={project.installation.rust}
                 />
               )}
               {project.installation.cli && (
                 <CodeBlock
-                  title="CLI Install"
+                  title="CLI"
                   language="bash"
                   code={project.installation.cli}
                 />
@@ -189,7 +215,7 @@ export const ProjectPage: React.FC = () => {
       {project.usage && project.usage.length > 0 && (
         <section className="detail-section">
           <div className="container">
-            <div className="detail-section-title">03. Usage and Examples</div>
+            <div className="detail-section-title">Usage and Examples</div>
             <div className="stack-list">
               {project.usage.map((ex) => (
                 <CodeBlock
@@ -204,25 +230,11 @@ export const ProjectPage: React.FC = () => {
         </section>
       )}
 
-      {docsConfig && project.docsPath && (
+      {project.recognition && (
         <section className="detail-section">
           <div className="container">
-            <div className="docs-callout" style={{ marginTop: 0 }}>
-              <div>
-                <div className="section-kicker">
-                  SYSTEM DOCUMENTATION ({docsConfig.pages.length} GUIDES)
-                </div>
-                <h2 className="docs-callout-title">
-                  Explore {docsConfig.name} Architecture and Reference Guides
-                </h2>
-              </div>
-              <Button
-                variant="accent"
-                onClick={() => viewNavigate(project.docsPath!)}
-              >
-                Read Full Docs <ArrowRightIcon size={14} />
-              </Button>
-            </div>
+            <div className="detail-section-title">Recognition</div>
+            <p className="detail-summary">{project.recognition}</p>
           </div>
         </section>
       )}
@@ -233,29 +245,45 @@ export const ProjectPage: React.FC = () => {
             {prevProject && (
               <a
                 href={`/projects/${prevProject.id}`}
-                className="pager-card"
+                className="bp-proj-icon-link"
+                aria-label={`Previous: ${prevProject.name}`}
                 onClick={(e) => {
                   e.preventDefault();
                   viewNavigate(`/projects/${prevProject.id}`);
                 }}
               >
-                <span className="pager-label">Previous Project</span>
-                <span className="pager-title">{prevProject.name}</span>
+                <span className="bp-radar-ring bp-radar-1" aria-hidden="true" />
+                <span className="bp-radar-ring bp-radar-2" aria-hidden="true" />
+                <span className="bp-radar-ring bp-radar-3" aria-hidden="true" />
+                <span className="bp-social-glyph">
+                  <ChevronLeftIcon size={20} />
+                </span>
+                <span className="bp-icon-tooltip is-right" aria-hidden="true">
+                  {`Previous: ${prevProject.name}`}
+                </span>
               </a>
             )}
           </div>
-          <div>
+          <div style={{ display: "flex", justifyContent: "flex-end" }}>
             {nextProject && (
               <a
                 href={`/projects/${nextProject.id}`}
-                className="pager-card is-next"
+                className="bp-proj-icon-link"
+                aria-label={`Next: ${nextProject.name}`}
                 onClick={(e) => {
                   e.preventDefault();
                   viewNavigate(`/projects/${nextProject.id}`);
                 }}
               >
-                <span className="pager-label">Next Project</span>
-                <span className="pager-title">{nextProject.name}</span>
+                <span className="bp-radar-ring bp-radar-1" aria-hidden="true" />
+                <span className="bp-radar-ring bp-radar-2" aria-hidden="true" />
+                <span className="bp-radar-ring bp-radar-3" aria-hidden="true" />
+                <span className="bp-social-glyph">
+                  <ChevronRightIcon size={20} />
+                </span>
+                <span className="bp-icon-tooltip is-left" aria-hidden="true">
+                  {`Next: ${nextProject.name}`}
+                </span>
               </a>
             )}
           </div>

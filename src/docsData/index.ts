@@ -10,13 +10,6 @@ import envcipherUsage from "./envcipher/usage.md?raw";
 import envcipherSdk from "./envcipher/sdk.md?raw";
 import envcipherSecurity from "./envcipher/security.md?raw";
 
-// Klave
-import klaveOverview from "./klave/overview.md?raw";
-import klaveDeepDive from "./klave/deep-dive.md?raw";
-import klaveHeartbeat from "./klave/heartbeat.md?raw";
-import klaveIntegration from "./klave/integration.md?raw";
-import klaveRegister from "./klave/register.md?raw";
-
 // Pixel Archives
 import pixelOverview from "./pixel-archives/overview.md?raw";
 import pixelArchitecture from "./pixel-archives/architecture.md?raw";
@@ -40,42 +33,6 @@ export type ProjectDocsConfig = {
 };
 
 export const DOCS_CONFIG: Record<string, ProjectDocsConfig> = {
-  mapradar: {
-    name: "Mapradar",
-    pages: [
-      { id: "overview", title: "Overview", content: mapradarOverview },
-      { id: "install", title: "Installation", content: mapradarInstall },
-      { id: "cli", title: "CLI Reference", content: mapradarCli },
-      { id: "sdk", title: "SDK Guide", content: mapradarSdk },
-    ],
-  },
-  envcipher: {
-    name: "Envcipher",
-    pages: [
-      { id: "overview", title: "Overview", content: envcipherOverview },
-      { id: "usage", title: "Usage and CLI", content: envcipherUsage },
-      { id: "sdk", title: "Python Library", content: envcipherSdk },
-      {
-        id: "security",
-        title: "Security Architecture",
-        content: envcipherSecurity,
-      },
-    ],
-  },
-  klave: {
-    name: "Klave",
-    pages: [
-      { id: "overview", title: "Overview", content: klaveOverview },
-      { id: "deep-dive", title: "Deep Dive", content: klaveDeepDive },
-      { id: "heartbeat", title: "Heartbeat Specs", content: klaveHeartbeat },
-      {
-        id: "integration",
-        title: "Integration Guide",
-        content: klaveIntegration,
-      },
-      { id: "register", title: "Node Registration", content: klaveRegister },
-    ],
-  },
   "pixel-archives": {
     name: "Pixel Archives",
     pages: [
@@ -103,6 +60,28 @@ export const DOCS_CONFIG: Record<string, ProjectDocsConfig> = {
         content: raikuAuctionMechanics,
       },
       { id: "api-and-setup", title: "API and Setup", content: raikuApiAndSetup },
+    ],
+  },
+  mapradar: {
+    name: "Mapradar",
+    pages: [
+      { id: "overview", title: "Overview", content: mapradarOverview },
+      { id: "install", title: "Installation", content: mapradarInstall },
+      { id: "cli", title: "CLI Reference", content: mapradarCli },
+      { id: "sdk", title: "SDK Guide", content: mapradarSdk },
+    ],
+  },
+  envcipher: {
+    name: "Envcipher",
+    pages: [
+      { id: "overview", title: "Overview", content: envcipherOverview },
+      { id: "usage", title: "Usage and CLI", content: envcipherUsage },
+      { id: "sdk", title: "Python Library", content: envcipherSdk },
+      {
+        id: "security",
+        title: "Security Architecture",
+        content: envcipherSecurity,
+      },
     ],
   },
 };

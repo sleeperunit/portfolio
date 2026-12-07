@@ -19,9 +19,13 @@ export interface Project {
   id: string;
   name: string;
   type: "library" | "app";
+  lead: string;
   desc: string;
+  detail?: string;
+  recognition?: string;
   tech: string;
   tags: string[];
+  command: string;
   url?: string;
   github: string;
   crates?: string;
@@ -37,6 +41,16 @@ export interface Project {
   usage?: ProjectUsageExample[];
 }
 
+export interface SkillGroup {
+  id: string;
+  num: string;
+  title: string;
+  shortLabel: string;
+  summary: string;
+  items: string[];
+  usedIn: string[];
+}
+
 export interface ExperienceCohort {
   title: string;
   period: string;
@@ -45,6 +59,7 @@ export interface ExperienceCohort {
 export interface ExperienceItem {
   id: string;
   company: string;
+  redacted?: boolean;
   role: string;
   period: string;
   location: string;
@@ -69,13 +84,14 @@ export interface HonorItem {
 }
 
 export const PORTFOLIO = {
-  name: "Precious I.",
+  name: "Precious Iheanyi",
   handle: "sleeperunit",
   formerHandle: "iamprecieee",
   domain: "sleeperunit.cv",
-  role: "Backend Developer & Systems Architect",
-  heroHeadline:
-    "Building resilient distributed systems, real-time infrastructure, and high-throughput APIs in Rust and Python.",
+  role: "Backend Developer and Systems Architect",
+  heroHeadline: "Backend Engineer",
+  heroSubcopy:
+    "I build resilient distributed systems, real-time infrastructure, and high-throughput APIs.",
   contact: {
     email: "preciousiheanyi.dev@gmail.com",
     github: "https://github.com/sleeperunit",
@@ -83,13 +99,22 @@ export const PORTFOLIO = {
   },
   skills: [
     {
+      id: "languages",
       num: "01",
       title: "Languages",
+      shortLabel: "Languages",
+      summary:
+        "Core languages for backend services, systems programming, smart contracts, and native extensions.",
       items: ["Rust", "Python", "SQL"],
+      usedIn: ["pixel-archives", "raiku-simulator", "mapradar", "envcipher"],
     },
     {
+      id: "frameworks",
       num: "02",
-      title: "Frameworks and Protocols",
+      title: "Frameworks and Tools",
+      shortLabel: "Frameworks",
+      summary:
+        "Frameworks, runtimes, protocols, and infrastructure tools used to build APIs, real-time services, and distributed applications.",
       items: [
         "Axum",
         "FastAPI",
@@ -102,86 +127,102 @@ export const PORTFOLIO = {
         "Celery",
         "Git",
       ],
+      usedIn: ["pixel-archives", "raiku-simulator", "mapradar"],
     },
     {
+      id: "storage",
       num: "03",
-      title: "Databases and Storage",
-      items: ["PostgreSQL", "SQLx", "Redis", "MySQL", "MongoDB", "SQLite"],
+      title: "Data and Storage",
+      shortLabel: "Storage",
+      summary:
+        "Relational databases, caching systems, and embedded storage used across transactional services and application infrastructure.",
+      items: [
+        "PostgreSQL",
+        "SQLx",
+        "Redis",
+        "MySQL",
+        "MongoDB",
+        "SQLite",
+        "Moka",
+      ],
+      usedIn: ["pixel-archives", "mapradar"],
     },
-  ],
+  ] as SkillGroup[],
   experience: [
     {
       id: "redacted",
-      company: "[REDACTED]",
+      company: "Confidential Client",
+      redacted: true,
       role: "Backend Developer",
-      period: "May 2025 - Present",
+      period: "May 2025 to Present",
       location: "Remote",
       type: "Contract",
       summary:
-        "Architecting production backend services, concurrency-safe APIs, and distributed storage workflows under confidentiality agreement.",
+        "Production backend services, concurrent workers, and storage pipelines under confidentiality agreement.",
     },
     {
       id: "zerepy",
       company: "ZerePy (Blorm Network)",
       role: "Open Source Contributor",
-      period: "Dec 2024 - Present",
+      period: "Dec 2024 to Present",
       location: "Remote",
       type: "Open Source",
       summary:
-        "Open-source Python framework designed to deploy autonomous AI agents on X, powered by multiple LLMs and modular backend architecture.",
+        "Modular Python runtime for autonomous X agents backed by multi-LLM routing.",
       repoUrl: "https://github.com/blorm-network/ZerePy",
     },
     {
       id: "hng",
       company: "HNG Tech",
-      role: "Backend Engr.",
-      period: "Apr 2026 - Jun 2026",
+      role: "Backend Engineer",
+      period: "2023 to 2026",
       location: "Remote",
-      type: "Internship",
+      type: "Four Cohorts",
       summary:
-        "Multi-cohort backend engineering track focused on high-throughput services, API contracts, and deadline-driven shipping across four cohorts.",
+        "Shipped REST APIs, task queues, and relational schemas across four timed cohorts (Apr 2026, Sep 2025, Jan 2025, Sep 2023).",
       cohorts: [
-        { title: "Backend Engr.", period: "Apr 2026 - Jun 2026" },
-        { title: "Backend Dev.", period: "Sep 2025 - Nov 2025" },
-        { title: "Backend Dev.", period: "Jan 2025 - Mar 2025" },
-        { title: "Backend Dev.", period: "Sep 2023 - Nov 2023" },
+        { title: "Backend Engineer", period: "Apr 2026 to Jun 2026" },
+        { title: "Backend Developer", period: "Sep 2025 to Nov 2025" },
+        { title: "Backend Developer", period: "Jan 2025 to Mar 2025" },
+        { title: "Backend Developer", period: "Sep 2023 to Nov 2023" },
       ],
     },
     {
       id: "outbound",
       company: "Outbound.im",
       role: "Backend Developer",
-      period: "Feb 2025 - Oct 2025",
+      period: "Feb 2025 to Oct 2025",
       location: "Remote",
       type: "Part-time",
       summary:
-        "Built and maintained Python backend services, async task queues, and delivery pipelines.",
+        "Python APIs, Celery task queues, and outbound delivery workers.",
     },
     {
       id: "reispar",
       company: "Reispar Technologies",
       role: "Backend Developer",
-      period: "Nov 2023 - Feb 2024",
+      period: "Nov 2023 to Feb 2024",
       location: "Remote",
       type: "Contract",
       summary:
-        "Delivered relational database schemas, REST APIs, and backend service integrations.",
+        "Relational database schemas, REST endpoints, and external API integrations.",
     },
   ] as ExperienceItem[],
   honors: [
     {
       id: "raiku-ideathon",
       title: "Raiku Ideathon",
-      award: "1st Place Winner",
-      track: "Colosseum x Solana",
+      award: "1st Place · Winner",
+      track: "Colosseum × Solana",
       project: "Raiku Slot Auction Simulator",
       year: "2025",
       summary:
-        "Architected and built the winning Raiku Slot Auction Simulator in Rust, mapping out Raiku's deterministic blockspace marketplace. Explicitly demonstrates how Ahead-of-Time (AOT) and Just-in-Time (JIT) slot auctions process transaction execution on the Raiku Network protocol. Featured in the Superteam Nigeria Ecosystem Chronicle.",
+        "Designed and built the first-place Raiku Slot Auction Simulator in Rust, modelling Raiku's deterministic blockspace marketplace. The simulator demonstrates how Ahead-of-Time (AOT) and Just-in-Time (JIT) slot auctions handle transaction execution within the Raiku Network protocol. The project was also featured in the Superteam Nigeria Ecosystem Chronicle.",
       tags: [
         "Rust",
         "Deterministic Blockspace",
         "AOT & JIT Auctions",
+        "Solana Ecosystem",
         "Colosseum",
         "Superteam Nigeria",
       ],
@@ -189,7 +230,7 @@ export const PORTFOLIO = {
       chronicleUrl:
         "https://www.linkedin.com/pulse/from-1-100-2025-superteamng-ecosystem-chronicle-ifunanya-oduche-9nt0e",
       aliasNote:
-        "Awarded and credited under former handle iamprecieee (now sleeperunit).",
+        "Published and awarded in 2025 under my earlier handle, iamprecieee.",
     },
   ] as HonorItem[],
   projects: [
@@ -197,81 +238,130 @@ export const PORTFOLIO = {
       id: "pixel-archives",
       name: "pixel-archives",
       type: "app",
-      desc: "Collaborative pixel art platform with NFT minting on Solana. Real-time WebSocket updates, bid-to-own mechanics, and Metaplex-compatible metadata.",
-      tech: "Rust, Solana, Axum, SeaORM, PostgreSQL, Redis, WebSockets, Anchor",
-      tags: ["Rust", "Solana", "Axum", "SeaORM"],
+      lead: "Shared pixel canvas with live Solana escrow and NFT minting.",
+      desc: "A collaborative pixel art platform built on Solana. Multiple users paint on a shared canvas in real time, compete for ownership through on-chain bidding, and mint completed boards as NFTs.",
+      tech: "Rust, Solana, Anchor, Axum, PostgreSQL, Redis, WebSockets",
+      tags: ["Rust", "Solana", "Anchor", "Axum", "PostgreSQL", "Redis", "WebSockets"],
+      command: "cargo run --release --bin pixel-archives-backend",
       url: "https://pixel-archives.art",
       github: "https://github.com/pixel-archives-org",
       docsPath: "/docs/pixel-archives/overview",
       features: [
         {
-          title: "Real-time Canvas",
-          desc: "Collaborative drawing with WebSocket updates.",
+          title: "Real-time Collaborative Canvas",
+          desc: "WebSocket-based updates synchronize concurrent painting sessions, with Redis-backed atomic cell locks to coordinate access to individual pixels.",
         },
         {
-          title: "Bid-to-Own",
-          desc: "Auction system for published canvas pixels with on-chain escrow.",
+          title: "Bid-to-Own Escrow",
+          desc: "Completed canvases can enter an auction, with bids and settlement handled through Anchor escrow programs on Solana.",
         },
         {
-          title: "Solana Minting",
-          desc: "Mint completed canvases as Metaplex NFTs directly from the browser.",
+          title: "Metaplex NFT Minting",
+          desc: "Completed boards can be minted as Metaplex-compatible NFTs directly from the browser, with on-chain metadata.",
         },
       ],
     },
     {
-      id: "klave",
-      name: "klave",
+      id: "raiku-simulator",
+      name: "raiku-simulator",
       type: "app",
-      desc: "Agentic wallet infrastructure for Solana. Multi-agent support with per-agent keypairs, policy-enforced spending limits, gasless transactions via Kora, and Orca Whirlpools DeFi integration.",
-      tech: "Rust, Python, Solana, Anchor, Axum, SQLite, Kora, Orca Whirlpools",
-      tags: ["Rust", "Python", "Solana", "Anchor"],
-      url: "https://klave.live",
-      github: "https://github.com/sleeperunit/klave",
-      docsPath: "/docs/klave/overview",
+      lead: "Blockspace auction engine for Ahead-of-Time and Just-in-Time Solana slots.",
+      desc: "Rust-based deterministic blockspace marketplace simulator for modelling Ahead-of-Time (AOT) and Just-in-Time (JIT) slot auctions on the Raiku Network protocol. Won 1st place in the Raiku Ideathon, hosted by Colosseum and Solana.",
+      tech: "Rust, Axum, SSE, OpenAPI 3.0, React, Docker",
+      tags: ["Rust", "Axum", "SSE", "OpenAPI 3.0", "React", "Docker"],
+      command: "cargo run --release",
+      github: "https://github.com/sleeperunit/raiku-simulator",
+      docsPath: "/docs/raiku-simulator/overview",
       features: [
         {
-          title: "Policy Engine",
-          desc: "Per-agent spend limits, program allowlists, token restrictions, and withdrawal destination controls.",
+          title: "AOT vs JIT Auctions",
+          desc: "Simulates future blockspace reservations against immediate slot-inclusion auctions, comparing their execution dynamics under configurable workloads.",
         },
         {
-          title: "Gasless Transactions",
-          desc: "All on-chain operations routed through Kora relayer. No SOL needed on the agent wallet for fees.",
+          title: "Raiku Protocol Engine",
+          desc: "Models deterministic transaction ordering, slot allocation, and validator pipeline verification.",
         },
         {
-          title: "Orca DeFi",
-          desc: "Agents can swap tokens on Orca Whirlpools with policy-enforced slippage and volume limits.",
+          title: "Configurable Simulations",
+          desc: "Supports hybrid auction modes, configurable slot counts, and adjustable AOT allocation ratios for repeatable experiments.",
         },
       ],
       installation: {
-        steps: [
-          {
-            title: "Clone and Install CLI",
-            code: `git clone https://github.com/sleeperunit/klave.git && cd klave\ncargo install --path ./klave-cli`,
-            language: "bash",
-          },
-          {
-            title: "Initialize and Start",
-            code: `klave init\nklave start --with-kora --dashboard`,
-            language: "bash",
-          },
-        ],
+        rust: "cargo install --path .",
       },
       usage: [
         {
-          title: "Python SDK",
-          code: `from klave import KlaveClient, AgentPolicyInput
-
-async with KlaveClient("http://localhost:3000", api_key="your-key") as client:
-    agent = await client.create_agent("my-trader", AgentPolicyInput(
-        allowed_programs=["11111111111111111111111111111111"],
-        max_lamports_per_tx=500_000_000,
-        token_allowlist=["So11111111111111111111111111111111111111112"],
-        slippage_bps=100,
-    ))
-
-    balance = await client.get_balance(agent.id)
-    print(f"SOL: {balance.sol_lamports / 1e9}")`,
+          title: "Run Simulation",
+          language: "bash",
+          code: `# Clone and run the Raiku slot auction simulator\ngit clone https://github.com/sleeperunit/raiku-simulator.git\ncd raiku-simulator\ncargo run --release -- --mode=hybrid --slots=64 --aot-ratio=0.7`,
+        },
+      ],
+      recognition: "1st Place: Raiku Ideathon, Colosseum x Solana.",
+    },
+    {
+      id: "mapradar",
+      name: "mapradar",
+      type: "library",
+      lead: "Location intelligence library for geospatial search, routing, and proximity analysis in Python and Rust.",
+      desc: "A location intelligence library for geospatial search, routing, and proximity analysis.",
+      detail:
+        "Mapradar brings geocoding, nearby-place discovery, travel distance calculations, and location scoring into a single developer-friendly toolkit. Available in Python and Rust, with support for multiple transport modes and structured geospatial exports.",
+      tech: "Rust, PyO3, Google Maps API, JSON-RPC 2.0, Moka",
+      tags: ["Rust", "PyO3", "Google Maps API", "JSON-RPC 2.0", "Moka"],
+      command: "uv add mapradar",
+      crates: "https://crates.io/crates/mapradar",
+      pypi: "https://pypi.org/project/mapradar/",
+      github: "https://github.com/sleeperunit/mapradar",
+      docsPath: "/docs/mapradar/overview",
+      features: [
+        {
+          title: "Geocoding",
+          desc: "Convert addresses into geographic coordinates and reverse-geocode coordinates into readable addresses.",
+        },
+        {
+          title: "Nearby Search",
+          desc: "Discover nearby amenities and services, including banks, hospitals, schools, and other points of interest within a specified radius.",
+        },
+        {
+          title: "Travel Distance",
+          desc: "Calculate travel distances across supported transport modes, including driving, motorcycles, and public transport, with Haversine-based fallback calculations.",
+        },
+        {
+          title: "Parallel Search",
+          desc: "Query multiple amenity and service categories concurrently for faster location intelligence retrieval.",
+        },
+        {
+          title: "Location Scoring",
+          desc: "Evaluate locations using nearby amenities, proximity metrics, and configurable scoring parameters.",
+        },
+        {
+          title: "Geofencing",
+          desc: "Determine whether geographic coordinates fall within a defined radius of a target location.",
+        },
+        {
+          title: "Data Export",
+          desc: "Export location intelligence results into GeoJSON and CSV for further analysis and integration.",
+        },
+        {
+          title: "Intelligent Caching",
+          desc: "Cache API responses in memory using Moka to reduce redundant requests and Google Maps API usage.",
+        },
+      ],
+      installation: {
+        python: "uv add mapradar",
+        rust: '[dependencies]\nmapradar = "0.6"',
+        cli: "cargo install mapradar",
+      },
+      usage: [
+        {
+          title: "Python (Async)",
           language: "python",
+          code: `import asyncio\nfrom mapradar import MapradarClient, SearchQuery, ServiceType, TravelParameters\n\nasync def main():\n    client = MapradarClient("YOUR_API_KEY")\n\n    # Calculate travel distance\n    params = TravelParameters(\n        origin_address="Shibuya, Tokyo",\n        destination_address="Shinjuku, Tokyo",\n    )\n    distance = await client.calculate_travel_distance(params)\n    print(f"Distance: {distance:.2f} km")\n\n    # Find nearby banks and hospitals\n    query = SearchQuery.from_address("Shibuya, Tokyo")\n    intel = await client.fetch_intelligence(\n        query,\n        service_types=[ServiceType.Bank, ServiceType.Hospital],\n        radius_km=3.0,\n    )\n    print(f"Address: {intel.location.address}")\n\nasyncio.run(main())`,
+        },
+        {
+          title: "Rust",
+          language: "rust",
+          code: `use mapradar::client::MapradarClient;\n\n#[tokio::main]\nasync fn main() -> Result<(), Box<dyn std::error::Error>> {\n    let client = MapradarClient::new("YOUR_API_KEY".to_string());\n    let location = client.geocode_async("Times Square, NYC").await?;\n    println!("{}, {} ({})", location.latitude, location.longitude, location.country);\n    Ok(())\n}`,
         },
       ],
     },
@@ -279,25 +369,27 @@ async with KlaveClient("http://localhost:3000", api_key="your-key") as client:
       id: "envcipher",
       name: "envcipher",
       type: "library",
-      desc: "Encrypt .env files using AES-256-GCM with keys stored in OS keychain. Includes CLI and Python bindings (PyO3).",
-      tech: "Rust, Python, AES-GCM, PyO3, OS Keychain",
-      tags: ["Rust", "Python", "AES-GCM", "PyO3"],
+      lead: "A secure way to manage environment files backed by your OS keychain.",
+      desc: "A secure way to manage environment files. Encrypt .env files with AES-256-GCM and keep encryption keys in your operating system's credential store. Available as a CLI and Python library, powered by Rust and PyO3.",
+      tech: "Rust, PyO3, AES-256-GCM, OS Keychain",
+      tags: ["Rust", "PyO3", "AES-256-GCM", "OS Keychain"],
+      command: "pip install envcipher",
       crates: "https://crates.io/crates/envcipher",
       pypi: "https://pypi.org/project/envcipher/",
       github: "https://github.com/sleeperunit/envcipher",
       docsPath: "/docs/envcipher/overview",
       features: [
         {
-          title: "AES-256-GCM",
-          desc: "Industry-standard encryption with 96-bit random nonces for maximum security.",
+          title: "AES-256-GCM Encryption",
+          desc: "Authenticated encryption with randomly generated 96-bit nonces to protect sensitive configuration values.",
         },
         {
-          title: "OS Keychain",
-          desc: "Keys are stored securely in your system credential manager (Mac, Windows, Linux).",
+          title: "OS Keychain Integration",
+          desc: "Encryption keys are stored in your operating system's credential manager, with support for macOS, Windows, and Linux.",
         },
         {
-          title: "Local Dev First",
-          desc: "Designed for developers to prevent accidental secret commits while maintaining ease of use.",
+          title: "Developer-First Workflow",
+          desc: "Encrypt environment files before committing code, then securely load secrets when running local applications.",
         },
       ],
       installation: {
@@ -308,213 +400,12 @@ async with KlaveClient("http://localhost:3000", api_key="your-key") as client:
         {
           title: "CLI Workflow",
           language: "bash",
-          code: `# Initialize
-envcipher init
-
-# Lock .env
-envcipher lock
-
-# Run safely
-envcipher run -- python main.py`,
+          code: `# Initialize the project\nenvcipher init\n\n# Encrypt the .env file\nenvcipher lock\n\n# Run an application with decrypted variables\nenvcipher run -- python main.py`,
         },
         {
           title: "Python Library",
           language: "python",
-          code: `import envcipher
-import os
-
-envcipher.load()
-print(os.getenv("SECRET"))`,
-        },
-      ],
-    },
-    {
-      id: "mapradar",
-      name: "mapradar",
-      type: "library",
-      desc: "Location intelligence library. Geocode addresses, find nearby amenities, calculate travel distances, and get transit routes.",
-      tech: "Rust, Google Maps API, Python (PyO3), JSON-RPC 2.0, Moka",
-      tags: ["Rust", "Python (PyO3)", "Google Maps API", "JSON-RPC 2.0"],
-      crates: "https://crates.io/crates/mapradar",
-      pypi: "https://pypi.org/project/mapradar/",
-      github: "https://github.com/sleeperunit/mapradar",
-      docsPath: "/docs/mapradar/overview",
-      features: [
-        { title: "Geocoding", desc: "Address to coordinates and vice versa." },
-        {
-          title: "Nearby Search",
-          desc: "Find banks, hospitals, schools, and transit points within radius.",
-        },
-        {
-          title: "Travel Distance",
-          desc: "Routing distance supporting drive, okada, auto, ojek, danfo, and angkot modes with Haversine fallback.",
-        },
-        {
-          title: "Parallel Fetching",
-          desc: "Search multiple service types concurrently.",
-        },
-        {
-          title: "Location Scoring",
-          desc: "Evaluate and score locations based on nearby amenities and custom parameters.",
-        },
-        {
-          title: "Geofencing",
-          desc: "Check if coordinates fall within a specific radius of a target address.",
-        },
-        {
-          title: "Data Export",
-          desc: "Export location intelligence data cleanly into GeoJSON or CSV formats.",
-        },
-        {
-          title: "Auto Caching",
-          desc: "In-memory caching via Moka to minimize Google Maps API costs.",
-        },
-      ],
-      installation: {
-        python: "uv add mapradar",
-        rust: 'mapradar = "0.6"',
-        cli: "cargo install mapradar",
-      },
-      usage: [
-        {
-          title: "Python (Async)",
-          language: "python",
-          code: `import asyncio
-from mapradar import MapradarClient, SearchQuery, ServiceType, TravelParameters
-
-async def main():
-    client = MapradarClient("YOUR_API_KEY")
-
-    # Calculate travel distance
-    params = TravelParameters(
-        origin_address="Shibuya, Tokyo",
-        destination_address="Shinjuku, Tokyo"
-    )
-    distance = await client.calculate_travel_distance(params)
-    print(f"Distance: {distance:.2f} km")
-
-    # Find banks and hospitals near address
-    query = SearchQuery.from_address("Shibuya, Tokyo")
-    intel = await client.fetch_intelligence(
-        query,
-        service_types=[ServiceType.Bank, ServiceType.Hospital],
-        radius_km=3.0
-    )
-    print(f"Address: {intel.location.address}")
-
-asyncio.run(main())`,
-        },
-        {
-          title: "Rust",
-          language: "rust",
-          code: `use mapradar::client::MapradarClient;
-
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let client = MapradarClient::new("YOUR_API_KEY".to_string());
-    let location = client.geocode_async("Times Square, NYC").await?;
-    println!("{}, {} ({})", location.latitude, location.longitude, location.country);
-    Ok(())
-}`,
-        },
-      ],
-    },
-    {
-      id: "raiku-simulator",
-      name: "raiku-simulator",
-      type: "app",
-      desc: "Rust-based deterministic blockspace marketplace simulator mapping out Ahead-of-Time (AOT) and Just-in-Time (JIT) slot auction execution on the Raiku Network protocol. Won 1st place in the Raiku Ideathon (Colosseum x Solana).",
-      tech: "Rust, Axum, Blockspace Auctions, AOT / JIT Simulator, Docker",
-      tags: ["Rust", "Axum", "Blockspace Auctions", "AOT / JIT Simulator"],
-      url: "https://raiku-simulator.vercel.app",
-      github: "https://github.com/sleeperunit/raiku-simulator",
-      docsPath: "/docs/raiku-simulator/overview",
-      features: [
-        {
-          title: "AOT vs JIT Auctions",
-          desc: "Simulates English-style Ahead-of-Time future slot auctions (35+ slots ahead) alongside sealed-bid Just-in-Time slot auctions.",
-        },
-        {
-          title: "Deterministic Engine",
-          desc: "Manages a 100-slot rolling blockspace grid (48M CU per slot) with Arc<RwLock> state, SSE updates, and automatic loser refunds.",
-        },
-        {
-          title: "Ideathon Winning Tool",
-          desc: "Recognized as 1st place in the Colosseum x Solana Raiku Ideathon track with OpenAPI 3.0 Swagger UI documentation.",
-        },
-      ],
-      installation: {
-        steps: [
-          {
-            title: "Run Rust Backend",
-            language: "bash",
-            code: `git clone https://github.com/sleeperunit/raiku-simulator.git
-cd raiku-simulator
-cargo run`,
-          },
-          {
-            title: "Start React Interface",
-            language: "bash",
-            code: `cd raiku-frontend
-npm install
-npm start`,
-          },
-        ],
-      },
-      usage: [
-        {
-          title: "Health Check and Swagger UI",
-          language: "bash",
-          code: `# Verify backend health (http://localhost:8080/swagger-ui for OpenAPI docs)
-curl http://localhost:8080/health`,
-        },
-      ],
-    },
-    {
-      id: "gitpulse",
-      name: "gitpulse",
-      type: "app",
-      desc: "A2A-compatible Rust agent for discovering trending GitHub repositories through natural language queries, LLM parameter extraction, and 6-hour response caching.",
-      tech: "Rust, Axum, A2A Protocol, Docker",
-      tags: ["Rust", "Axum", "A2A Protocol", "Docker"],
-      github: "https://github.com/sleeperunit/gitpulse",
-      features: [
-        {
-          title: "NLP Queries",
-          desc: 'Translates natural language prompts such as "What\'s trending in Rust?" into structured GitHub search filters.',
-        },
-        {
-          title: "A2A Protocol",
-          desc: "Compliant with Agent-to-Agent communication standards and proactive webhook digests.",
-        },
-        {
-          title: "Smart Caching",
-          desc: "Two-stage LLM and GitHub API caching (6-hour TTL) with configurable rate limiting.",
-        },
-      ],
-      installation: {
-        steps: [
-          {
-            title: "Build and Run with Cargo",
-            language: "bash",
-            code: `git clone https://github.com/sleeperunit/gitpulse.git
-cd gitpulse
-cargo build --release
-cargo run --release`,
-          },
-          {
-            title: "Run with Docker",
-            language: "bash",
-            code: `docker build -t gitpulse .
-docker run -p 8000:8000 --env-file .env gitpulse`,
-          },
-        ],
-      },
-      usage: [
-        {
-          title: "Health Check",
-          language: "bash",
-          code: `curl http://localhost:8000/health`,
+          code: `import envcipher\nimport os\n\nenvcipher.load()\n\nprint(os.getenv("SECRET"))`,
         },
       ],
     },

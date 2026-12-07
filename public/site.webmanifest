@@ -1,0 +1,21 @@
+{
+  "name": "Precious Iheanyi | sleeperunit",
+  "short_name": "sleeperunit",
+  "description": "Backend Engineer building resilient distributed systems, real-time infrastructure, and high-throughput APIs in Rust and Python.",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#0E0E0D",
+  "background_color": "#F4EFE6",
+  "icons": [
+    {
+      "src": "/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

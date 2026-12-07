@@ -34,16 +34,49 @@ const ScrollHandler: React.FC = () => {
 
 const AppContent: React.FC = () => {
   return (
-    <Layout>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/projects/:id" element={<ProjectPage />} />
-        <Route path="/docs" element={<Docs />} />
-        <Route path="/docs/:projectId" element={<Docs />} />
-        <Route path="/docs/:projectId/:pageId" element={<Docs />} />
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-    </Layout>
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route
+        path="/projects/:id"
+        element={
+          <Layout>
+            <ProjectPage />
+          </Layout>
+        }
+      />
+      <Route
+        path="/docs"
+        element={
+          <Layout>
+            <Docs />
+          </Layout>
+        }
+      />
+      <Route
+        path="/docs/:projectId"
+        element={
+          <Layout>
+            <Docs />
+          </Layout>
+        }
+      />
+      <Route
+        path="/docs/:projectId/:pageId"
+        element={
+          <Layout>
+            <Docs />
+          </Layout>
+        }
+      />
+      <Route
+        path="*"
+        element={
+          <Layout>
+            <NotFound />
+          </Layout>
+        }
+      />
+    </Routes>
   );
 };
 
