@@ -27,7 +27,7 @@ export interface Project {
   tags: string[];
   command: string;
   url?: string;
-  github: string;
+  github?: string;
   crates?: string;
   pypi?: string;
   docsPath?: string;
@@ -106,7 +106,7 @@ export const PORTFOLIO = {
       summary:
         "Core languages for backend services, systems programming, smart contracts, and native extensions.",
       items: ["Rust", "Python", "SQL"],
-      usedIn: ["pixel-archives", "raiku-simulator", "mapradar", "envcipher"],
+      usedIn: ["subgrain", "pixel-archives", "raiku-simulator", "mapradar", "envcipher"],
     },
     {
       id: "frameworks",
@@ -127,7 +127,7 @@ export const PORTFOLIO = {
         "Celery",
         "Git",
       ],
-      usedIn: ["pixel-archives", "raiku-simulator", "mapradar"],
+      usedIn: ["subgrain", "pixel-archives", "raiku-simulator", "mapradar"],
     },
     {
       id: "storage",
@@ -145,7 +145,7 @@ export const PORTFOLIO = {
         "SQLite",
         "Moka",
       ],
-      usedIn: ["pixel-archives", "mapradar"],
+      usedIn: ["subgrain", "pixel-archives", "mapradar"],
     },
   ] as SkillGroup[],
   experience: [
@@ -234,6 +234,33 @@ export const PORTFOLIO = {
     },
   ] as HonorItem[],
   projects: [
+    {
+      id: "subgrain",
+      name: "subgrain",
+      type: "app",
+      lead: "Pure-math procedural art passes with invisible cryptographic sealing and hardware device binding.",
+      desc: "A pure-math procedural art pass platform for event invites, limited-edition collectibles, and giveaway raffles. Synthesizes deterministic passes with zero AI generation, server-secret-keyed invisible marks, C2PA provenance sealing, and WebAuthn device binding.",
+      detail:
+        "Built with a layered Python core (numpy, OpenCV, FastAPI, PostgreSQL, Redis) and a Next.js 16 frontend. Holders only keep the original lossless PNG file, with zero crypto wallets, mobile apps, or gas fees required.",
+      tech: "Python, FastAPI, Next.js, TypeScript, PostgreSQL, Redis, WebAuthn, C2PA, OpenCV",
+      tags: ["Python", "FastAPI", "Next.js", "TypeScript", "PostgreSQL", "Redis", "WebAuthn", "C2PA"],
+      command: "uvicorn subgrain_drops.api.app:create_app --factory --port 8000",
+      url: "https://subgrain.art",
+      features: [
+        {
+          title: "Pure-Math Procedural Engines",
+          desc: "Deterministic 1024x1280 artwork rendered across 12 mathematical engines (guilloche, Chladni plate, reaction-diffusion, moire, hyperbolic tiling) using numpy and OpenCV with zero AI generation.",
+        },
+        {
+          title: "Invisible Cryptographic Sealing",
+          desc: "Embeds a server-secret-keyed 64-bit spread-spectrum DCT mark across all four quadrants alongside C2PA ES256 provenance signatures and exact pixel SHA-256 verification.",
+        },
+        {
+          title: "Hardware Device Binding",
+          desc: "Binds claimed passes to the holder's device via WebAuthn ECDSA P-256 platform keys, blocking byte-identical transfers while unlocking single-use door check-in QRs.",
+        },
+      ],
+    },
     {
       id: "pixel-archives",
       name: "pixel-archives",

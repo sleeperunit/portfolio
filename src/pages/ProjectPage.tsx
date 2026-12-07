@@ -30,11 +30,12 @@ export const ProjectPage: React.FC = () => {
           jsonLd: [
             {
               "@context": "https://schema.org",
-              "@type": "SoftwareSourceCode",
+              "@type": project.github ? "SoftwareSourceCode" : "SoftwareApplication",
               name: project.name,
               description: project.desc,
               url: `${SITE_URL}/projects/${project.id}`,
-              codeRepository: project.github,
+              ...(project.github ? { codeRepository: project.github } : {}),
+              ...(project.url ? { sameAs: project.url } : {}),
               programmingLanguage: project.tags,
               author: {
                 "@type": "Person",

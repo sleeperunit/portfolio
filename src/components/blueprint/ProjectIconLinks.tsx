@@ -27,12 +27,14 @@ export const ProjectIconLinks: React.FC<ProjectIconLinksProps> = ({
     });
   }
 
-  items.push({
-    id: "github",
-    label: "GitHub",
-    href: project.github,
-    icon: <GitHubIcon size={21} />,
-  });
+  if (project.github) {
+    items.push({
+      id: "github",
+      label: "GitHub",
+      href: project.github,
+      icon: <GitHubIcon size={21} />,
+    });
+  }
 
   if (project.crates) {
     items.push({
