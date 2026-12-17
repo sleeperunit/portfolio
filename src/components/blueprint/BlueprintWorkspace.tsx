@@ -4,20 +4,15 @@ import React, {
   useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
-import { useReducedMotion } from "framer-motion";
 import { PORTFOLIO } from "../../data";
 import { BlueprintPlate, SheetKeywayStrip } from "./BlueprintPlate";
 import { ExperienceHoverList } from "./ExperienceHoverList";
 import { HonorsHoverList } from "./HonorsHoverList";
 import { ProjectHoverList } from "./ProjectHoverList";
 import { StackHoverList } from "./StackHoverList";
-import {
-  CLOSE_FALL_MS,
-  OPEN_DOCK_MS,
-  computeKeywayAttachFrame,
-  computeKeywayFallFrame,
-} from "./keywayDockMotion";
+import { PaperMotion } from "./PaperMotion";
 import {
   SECTIONS,
   type FoldDirection,
@@ -27,13 +22,15 @@ import {
 
 type FoldPhase = "idle" | "opening" | "closing";
 
-const isSameSelection = (
-  a: PlateSelection | null,
-  b: PlateSelection | null
-): boolean => Boolean(a && b && a.kind === b.kind && a.id === b.id);
+const isSameSelection = (current: PlateSelection | null, next: PlateSelection | null): boolean =>
+  current?.id === next?.id && current?.kind === next?.kind;
 
-const getSelectionOrderIndex = (sel: PlateSelection): number =>
-  PORTFOLIO.projects.findIndex((item) => item.id === sel.id);
+const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+const readMotionPreference = () => motionPreference.matches;
+function observeMotion(notify: () => void): () => void {
+  motionPreference.addEventListener("change", notify);
+  return () => motionPreference.removeEventListener("change", notify);
+}
 
 interface BlueprintWorkspaceProps {
   onSectionInView: (section: SectionId) => void;
@@ -50,7 +47,7 @@ export const BlueprintWorkspace: React.FC<BlueprintWorkspaceProps> = ({
   onSpiralPulse,
   onActiveScrollElChange,
 }) => {
-  const reducedMotion = useReducedMotion() ?? false;
+  const reducedMotion = useSyncExternalStore(observeMotion, readMotionPreference);
   const sectionRefs = useRef<Record<SectionId, HTMLElement | null>>({
     stack: null,
     projects: null,
@@ -67,12 +64,9 @@ export const BlueprintWorkspace: React.FC<BlueprintWorkspaceProps> = ({
   const [foldPhase, setFoldPhase] = useState<FoldPhase>("idle");
   const [foldNonce, setFoldNonce] = useState(0);
 
-  const workspaceRef = useRef<HTMLDivElement>(null);
   const frontPlateRef = useRef<HTMLDivElement>(null);
   const underPlateRef = useRef<HTMLDivElement>(null);
-  const tearEdgeRef = useRef<SVGSVGElement>(null);
-  const crumpleRef = useRef<SVGSVGElement>(null);
-  const rafRef = useRef<number | null>(null);
+  const keyboardOrigin = useRef<HTMLButtonElement | null>(null);
   const closingTargetRef = useRef<PlateSelection | null>(null);
   const onSpiralPulseRef = useRef(onSpiralPulse);
   const scrollLockUntilRef = useRef(0);
@@ -81,53 +75,30 @@ export const BlueprintWorkspace: React.FC<BlueprintWorkspaceProps> = ({
     onSpiralPulseRef.current = onSpiralPulse;
   }, [onSpiralPulse]);
 
-  useEffect(() => {
-    if (!onActiveScrollElChange) return;
+  const finishFold = useCallback(() => {
     if (foldPhase === "closing") {
-      onActiveScrollElChange(
-        underSelection ? underPlateRef.current : scrollRef.current
-      );
+      setFrontSelection(closingTargetRef.current);
+      closingTargetRef.current = null;
+    }
+    setUnderSelection(null);
+    setFoldPhase("idle");
+  }, [foldPhase]);
+
+  useLayoutEffect(() => {
+    if (foldPhase !== "idle" && reducedMotion) {
+      finishFold();
       return;
     }
-    onActiveScrollElChange(frontSelection ? frontPlateRef.current : scrollRef.current);
-  }, [
-    foldPhase,
-    frontSelection,
-    underSelection,
-    onActiveScrollElChange,
-    scrollRef,
-  ]);
+    if (foldPhase !== "idle") {
+      onSpiralPulseRef.current?.(foldPhase === "opening" ? "attach" : "detach");
+    }
+    onActiveScrollElChange?.(frontSelection ? frontPlateRef.current : scrollRef.current);
+  }, [foldPhase, foldNonce, frontSelection, onActiveScrollElChange, scrollRef, reducedMotion, finishFold]);
 
   const handleSelectPlate = useCallback(
-    (next: PlateSelection | null, explicitDirection?: FoldDirection) => {
-      const activeSelection =
-        foldPhase === "closing" ? closingTargetRef.current : frontSelection;
-
-      if (next === null) {
-        if (
-          !frontSelection ||
-          (foldPhase === "closing" && closingTargetRef.current === null)
-        ) {
-          return;
-        }
-        if (reducedMotion) {
-          closingTargetRef.current = null;
-          setUnderSelection(null);
-          setFrontSelection(null);
-          setFoldPhase("idle");
-          return;
-        }
-        closingTargetRef.current = null;
-        setUnderSelection(null);
-        setFoldPhase("closing");
-        setFoldNonce((n) => n + 1);
-        return;
-      }
-
-      if (isSameSelection(activeSelection, next) && foldPhase === "idle") {
-        return;
-      }
-
+    (next: PlateSelection | null, direction: FoldDirection = "forward") => {
+      const activeSelection = foldPhase === "closing" ? closingTargetRef.current : frontSelection;
+      if (isSameSelection(activeSelection, next)) return;
       if (reducedMotion) {
         closingTargetRef.current = null;
         setUnderSelection(null);
@@ -136,37 +107,56 @@ export const BlueprintWorkspace: React.FC<BlueprintWorkspaceProps> = ({
         return;
       }
 
-      let direction: FoldDirection = explicitDirection ?? "forward";
-      if (!explicitDirection && activeSelection && activeSelection.kind === next.kind) {
-        direction =
-          getSelectionOrderIndex(next) < getSelectionOrderIndex(activeSelection)
-            ? "backward"
-            : "forward";
-      }
-
-      if (direction === "backward" && frontSelection) {
+      setFoldNonce(cycle => cycle + 1);
+      if (!next || direction === "backward") {
         closingTargetRef.current = next;
         setUnderSelection(next);
         setFoldPhase("closing");
-        setFoldNonce((n) => n + 1);
         return;
       }
-
       closingTargetRef.current = null;
       setUnderSelection(activeSelection);
       setFrontSelection(next);
       setFoldPhase("opening");
-      setFoldNonce((n) => n + 1);
     },
     [frontSelection, foldPhase, reducedMotion]
   );
 
+  useLayoutEffect(() => {
+    const index = scrollRef.current;
+    if (index) index.inert = Boolean(frontSelection);
+    if (underPlateRef.current) underPlateRef.current.inert = true;
+    const front = frontPlateRef.current;
+    if (front) front.inert = foldPhase === "closing";
+  }, [frontSelection, underSelection, foldPhase, scrollRef]);
+
+  const openProject = (id: string) => {
+    // The card's View button unmounts on selection. Its project row survives the fold.
+    const trigger = document.activeElement;
+    keyboardOrigin.current = trigger?.matches(":focus-visible")
+      ? trigger.closest(".bp-stack-row-wrap")?.querySelector<HTMLButtonElement>(".bp-stack-row") ?? null
+      : null;
+    handleSelectPlate({ kind: "project", id }, "forward");
+  };
+
+  useLayoutEffect(() => {
+    const origin = keyboardOrigin.current;
+    if (!origin) return;
+    if (frontSelection) {
+      const close = frontPlateRef.current?.querySelector<HTMLButtonElement>(".bp-plate-header button");
+      close?.focus({ preventScroll: true });
+      return;
+    }
+    keyboardOrigin.current = null;
+    if (document.activeElement === document.body) origin.focus({ preventScroll: true });
+  }, [frontSelection]);
+
   useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
+    const onKeyDown = (event: KeyboardEvent) => {
       const canEscape =
         Boolean(frontSelection) &&
         !(foldPhase === "closing" && closingTargetRef.current === null);
-      if (e.key === "Escape" && canEscape) {
+      if (event.key === "Escape" && canEscape) {
         handleSelectPlate(null);
       }
     };
@@ -216,154 +206,6 @@ export const BlueprintWorkspace: React.FC<BlueprintWorkspaceProps> = ({
     );
     window.scrollTo({ top: targetY, behavior });
   }, [jumpRequest, scrollRef, reducedMotion]);
-
-  useLayoutEffect(() => {
-    const plate = frontPlateRef.current;
-    const underEl = underPlateRef.current ?? scrollRef.current;
-    const tearEl = tearEdgeRef.current;
-    const crumpleEl = crumpleRef.current;
-
-    const clearStyles = () => {
-      if (plate) {
-        plate.style.transform = "";
-        plate.style.transformOrigin = "";
-        plate.style.boxShadow = "";
-        plate.style.borderLeftColor = "";
-        plate.style.zIndex = "";
-        plate.style.willChange = "";
-      }
-      if (tearEl) {
-        tearEl.style.opacity = "";
-        tearEl.style.clipPath = "";
-      }
-      if (crumpleEl) {
-        crumpleEl.style.opacity = "";
-      }
-      if (underEl) {
-        underEl.style.transform = "";
-        underEl.style.transformOrigin = "";
-        underEl.style.willChange = "";
-      }
-    };
-
-    if (foldPhase === "idle" || !frontSelection) {
-      clearStyles();
-      return;
-    }
-
-    if (!plate) return;
-
-    const isOpening = foldPhase === "opening";
-    const duration = isOpening ? OPEN_DOCK_MS : CLOSE_FALL_MS;
-    onSpiralPulseRef.current?.(isOpening ? "attach" : "detach");
-
-    if (!isOpening) {
-      const rect = plate.getBoundingClientRect();
-      window.dispatchEvent(
-        new CustomEvent("bp-page-tear", {
-          detail: {
-            left: rect.left,
-            top: rect.top,
-            width: rect.width,
-            height: rect.height,
-            durationMs: CLOSE_FALL_MS,
-          },
-        }),
-      );
-    }
-
-    const applyFrame = (p: number) => {
-      const wsRect = workspaceRef.current?.getBoundingClientRect() ?? null;
-      const stageWidth = wsRect?.width ?? window.innerWidth;
-      const stageHeight = wsRect?.height ?? window.innerHeight;
-      const frame = isOpening
-        ? computeKeywayAttachFrame(p, stageWidth)
-        : computeKeywayFallFrame(p, stageHeight);
-
-      plate.style.willChange = "transform";
-      plate.style.transformOrigin = "14px 20%";
-      plate.style.zIndex = !isOpening && p > 0.14 ? "30" : "";
-      plate.style.transform =
-        `translate3d(${frame.x.toFixed(2)}px, ${frame.y.toFixed(2)}px, 0) ` +
-        `rotateX(${frame.rotateXDeg.toFixed(2)}deg) rotateY(${frame.rotateYDeg.toFixed(2)}deg) ` +
-        `rotate(${frame.rotateDeg.toFixed(3)}deg) skewY(${frame.skewYDeg.toFixed(2)}deg) ` +
-        `scale(${frame.scaleX.toFixed(4)}, ${frame.scaleY.toFixed(4)})`;
-      plate.style.boxShadow =
-        frame.shadowAlpha > 0.004
-          ? `-14px 18px 38px rgba(14, 14, 13, ${frame.shadowAlpha.toFixed(3)})`
-          : "";
-
-      if (!isOpening) {
-        plate.style.borderLeftColor = p > 0.04 ? "transparent" : "";
-      } else {
-        plate.style.borderLeftColor =
-          frame.borderAlpha > 0.02
-            ? `rgba(217, 78, 31, ${(0.88 * frame.borderAlpha).toFixed(3)})`
-            : "";
-      }
-
-      if (tearEl) {
-        if (frame.tearProgress > 0.005) {
-          tearEl.style.opacity = "1";
-          const bottomClip = Math.max(0, (1 - frame.tearProgress) * 100);
-          tearEl.style.clipPath = `inset(0 0 ${bottomClip.toFixed(1)}% 0)`;
-        } else {
-          tearEl.style.opacity = "0";
-          tearEl.style.clipPath = "";
-        }
-      }
-
-      if (crumpleEl) {
-        crumpleEl.style.opacity = frame.crumpleOpacity.toFixed(3);
-      }
-
-      if (underEl) {
-        underEl.style.willChange = "transform";
-        underEl.style.transformOrigin = "left center";
-        underEl.style.transform = `scale(${frame.underScale.toFixed(4)})`;
-      }
-    };
-
-    applyFrame(0);
-
-    let startTime: number | null = null;
-    const tick = (now: number) => {
-      if (startTime === null) {
-        startTime = now;
-      }
-      const p = Math.min(1, (now - startTime) / duration);
-      applyFrame(p);
-
-      if (p < 1) {
-        rafRef.current = window.requestAnimationFrame(tick);
-        return;
-      }
-
-      rafRef.current = null;
-      clearStyles();
-
-      if (isOpening) {
-        setUnderSelection(null);
-        setFoldPhase("idle");
-      } else {
-        const dest = closingTargetRef.current;
-        closingTargetRef.current = null;
-        setFrontSelection(dest);
-        setUnderSelection(null);
-        setFoldPhase("idle");
-      }
-    };
-
-    rafRef.current = window.requestAnimationFrame(tick);
-
-    return () => {
-      if (rafRef.current !== null) {
-        window.cancelAnimationFrame(rafRef.current);
-        rafRef.current = null;
-      }
-      clearStyles();
-    };
-  }, [foldPhase, frontSelection, foldNonce, scrollRef]);
 
   const handleScroll = () => {
     const container = scrollRef.current;
@@ -420,7 +262,7 @@ export const BlueprintWorkspace: React.FC<BlueprintWorkspaceProps> = ({
   }, [onSectionInView, scrollRef]);
 
   return (
-    <div className="bp-workspace" ref={workspaceRef}>
+    <div className="bp-workspace">
       <div
         id="bp-workspace-scroll"
         ref={scrollRef}
@@ -463,9 +305,7 @@ export const BlueprintWorkspace: React.FC<BlueprintWorkspaceProps> = ({
             </div>
             <ProjectHoverList
               projects={PORTFOLIO.projects}
-              onOpenProject={(id) =>
-                handleSelectPlate({ kind: "project", id }, "forward")
-              }
+              onOpenProject={openProject}
             />
           </section>
 
@@ -508,12 +348,10 @@ export const BlueprintWorkspace: React.FC<BlueprintWorkspaceProps> = ({
         </div>
       </div>
 
-      {underSelection &&
-        !isSameSelection(underSelection, frontSelection) && (
+      {underSelection && (
           <BlueprintPlate
             key={`${underSelection.kind}-${underSelection.id}`}
             plateRef={underPlateRef}
-            keywayPhase={0}
             selection={underSelection}
             onSelectPlate={handleSelectPlate}
             onClose={() => handleSelectPlate(null)}
@@ -525,12 +363,19 @@ export const BlueprintWorkspace: React.FC<BlueprintWorkspaceProps> = ({
         <BlueprintPlate
           key={`${frontSelection.kind}-${frontSelection.id}`}
           plateRef={frontPlateRef}
-          tearEdgeRef={tearEdgeRef}
-          crumpleRef={crumpleRef}
-          keywayPhase={0}
           selection={frontSelection}
           onSelectPlate={handleSelectPlate}
           onClose={() => handleSelectPlate(null)}
+        />
+      )}
+      {frontSelection && !reducedMotion && (
+        <PaperMotion
+          plateRef={frontPlateRef}
+          phase={foldPhase}
+          cycle={foldNonce}
+          onTear={() => handleSelectPlate(null)}
+          onFinish={finishFold}
+          onRelease={() => onActiveScrollElChange?.(underPlateRef.current ?? scrollRef.current)}
         />
       )}
     </div>

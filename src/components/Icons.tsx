@@ -1,115 +1,20 @@
 import React from "react";
 
+export function RadarGlyph({ children }: React.PropsWithChildren) {
+  return (
+    <>
+      <span className="bp-radar-ring bp-radar-1" aria-hidden="true" />
+      <span className="bp-radar-ring bp-radar-2" aria-hidden="true" />
+      <span className="bp-radar-ring bp-radar-3" aria-hidden="true" />
+      <span className="bp-social-glyph">{children}</span>
+    </>
+  );
+}
+
 interface IconProps {
   size?: number;
   className?: string;
 }
-
-export const ArrowUpRightIcon: React.FC<IconProps> = ({
-  size = 15,
-  className,
-}) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 16 16"
-    fill="none"
-    aria-hidden="true"
-    className={className}
-  >
-    <path
-      d="M4.5 11.5L11.5 4.5M11.5 4.5H5.5M11.5 4.5V10.5"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="square"
-    />
-  </svg>
-);
-
-export const ArrowLeftIcon: React.FC<IconProps> = ({
-  size = 15,
-  className,
-}) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 16 16"
-    fill="none"
-    aria-hidden="true"
-    className={className}
-  >
-    <path
-      d="M12.5 8H3.5M3.5 8L7.5 4M3.5 8L7.5 12"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="square"
-    />
-  </svg>
-);
-
-export const ArrowRightIcon: React.FC<IconProps> = ({
-  size = 15,
-  className,
-}) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 16 16"
-    fill="none"
-    aria-hidden="true"
-    className={className}
-  >
-    <path
-      d="M3.5 8H12.5M12.5 8L8.5 4M12.5 8L8.5 12"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="square"
-    />
-  </svg>
-);
-
-export const CopyIcon: React.FC<IconProps> = ({ size = 14, className }) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 16 16"
-    fill="none"
-    aria-hidden="true"
-    className={className}
-  >
-    <rect
-      x="5.5"
-      y="5.5"
-      width="8"
-      height="8"
-      stroke="currentColor"
-      strokeWidth="1.4"
-    />
-    <path
-      d="M10.5 3.5V2.5H2.5V10.5H3.5"
-      stroke="currentColor"
-      strokeWidth="1.4"
-    />
-  </svg>
-);
-
-export const CheckIcon: React.FC<IconProps> = ({ size = 14, className }) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 16 16"
-    fill="none"
-    aria-hidden="true"
-    className={className}
-  >
-    <path
-      d="M3 8.5L6.5 12L13 4.5"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="square"
-    />
-  </svg>
-);
 
 export const SearchIcon: React.FC<IconProps> = ({ size = 14, className }) => (
   <svg

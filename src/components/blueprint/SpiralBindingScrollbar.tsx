@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useId, useRef } from "react";
+import { COIL_PITCH, DAYLIGHT, HOLE_X, shadowOffset } from "./notebookLight";
+import { flexBinding } from "./spiralMotion";
 
 export interface SpiralPulse {
   kind: "attach" | "detach";
@@ -20,18 +22,115 @@ interface SpiralMetrics {
   maxThumbTop: number;
 }
 
-const COIL_PITCH = 28;
-const MIN_THUMB_HEIGHT = 56;
+const MIN_THUMB_HEIGHT = COIL_PITCH * 2;
 const MAX_THUMB_HEIGHT = 180;
 
-const COIL_BODY_PATH =
-  "M 5.6 11.2 C 11.6 5.9, 20.9 5.9, 26.8 11.2 L 26.8 17.2 C 20.9 11.9, 11.6 11.9, 5.6 17.2 Z";
-const COIL_SHADOW_FAR_PATH =
-  "M 7.2 13.8 C 13.0 8.8, 22.0 8.8, 28.0 13.8 L 28.0 20.0 C 22.0 15.0, 13.0 15.0, 7.2 20.0 Z";
-const COIL_SHADOW_NEAR_PATH =
-  "M 6.2 12.6 C 12.1 7.5, 21.3 7.5, 27.3 12.6 L 27.3 18.4 C 21.3 13.3, 12.1 13.3, 6.2 18.4 Z";
-const COIL_CREST_PATH = "M 6.6 11.4 C 12.1 6.7, 20.4 6.7, 25.8 11.4";
-const COIL_UNDERSIDE_PATH = "M 6.0 16.9 C 11.8 11.8, 20.7 11.8, 26.4 16.9";
+const TRACK_WIDTH = 34;
+const PAPER_LEFT = 16;
+const SPINE_HOLE = 6;
+const PAPER_HOLE = PAPER_LEFT + HOLE_X;
+const HOLE_CENTER = COIL_PITCH / 2;
+const COIL_CENTER = (SPINE_HOLE + PAPER_HOLE) / 2;
+const COIL_RISE = 4;
+const COIL_ELEVATION = 5.5;
+const WIRE_RADIUS = 2.9;
+const CREST = HOLE_CENTER - COIL_RISE;
+const GLINT_CENTER = COIL_CENTER + DAYLIGHT.x * (COIL_CENTER - SPINE_HOLE);
+
+function coilArc(elevation: number): string {
+  const cast = shadowOffset(elevation);
+  // A quadratic's control point contributes half the displacement at the crown.
+  const controlX = COIL_CENTER + 2 * cast.x;
+  const controlY = HOLE_CENTER + 2 * (cast.y - COIL_RISE);
+  return `M ${SPINE_HOLE} ${HOLE_CENTER} Q ${controlX} ${controlY} ${PAPER_HOLE} ${HOLE_CENTER}`;
+}
+
+const WIRE_ARC = coilArc(0);
+const SHADOW_ARC = coilArc(COIL_ELEVATION);
+
+const CoilContact: React.FC<{ socketId: string }> = ({ socketId }) => (
+  <>
+    <circle
+      cx={SPINE_HOLE}
+      cy={HOLE_CENTER}
+      r="3.4"
+      fill="#060605"
+      stroke="rgba(244, 239, 230, 0.18)"
+      strokeWidth="0.85"
+    />
+    <circle cx={PAPER_HOLE} cy={HOLE_CENTER} r="7" fill={`url(#${socketId})`} />
+    <g fill="none" stroke="#352414" strokeLinecap="round">
+      <path d={SHADOW_ARC} strokeWidth="11" strokeOpacity="0.045" />
+      <path d={SHADOW_ARC} strokeWidth="8.5" strokeOpacity="0.09" />
+      <path d={SHADOW_ARC} strokeWidth="6" strokeOpacity="0.14" />
+    </g>
+  </>
+);
+
+const CoilStrip: React.FC<{ active?: boolean }> = ({ active = false }) => {
+  const uid = useId().replace(/:/g, "");
+  const patternId = `bp-spiral-pattern-${uid}`;
+  const metalId = `bp-spiral-metal-${uid}`;
+  const glintId = `bp-spiral-glint-${uid}`;
+  const socketId = `bp-spiral-socket-${uid}`;
+  const [rim, highlight, body, shade, underside] = active
+    ? ["#EC6F43", "#FF9965", "#D94E1F", "#912C0C", "#581A06"]
+    : ["#847B6F", "#ABA296", "#5F5A53", "#302E2B", "#151412"];
+
+  return (
+    <svg className="bp-spiral-svg" width={TRACK_WIDTH} height="100%">
+      <defs>
+        <linearGradient
+          id={metalId}
+          gradientUnits="userSpaceOnUse"
+          x1={COIL_CENTER}
+          y1={CREST - WIRE_RADIUS}
+          x2={COIL_CENTER + shadowOffset(WIRE_RADIUS).x}
+          y2={HOLE_CENTER + WIRE_RADIUS}
+        >
+          <stop offset="0%" stopColor={rim} />
+          <stop offset="17%" stopColor={highlight} />
+          <stop offset="38%" stopColor={body} />
+          <stop offset="68%" stopColor={shade} />
+          <stop offset="100%" stopColor={underside} />
+        </linearGradient>
+        <radialGradient
+          id={glintId}
+          gradientUnits="userSpaceOnUse"
+          cx={GLINT_CENTER}
+          cy={CREST}
+          r={COIL_CENTER - SPINE_HOLE}
+        >
+          <stop offset="0%" stopColor="#FFFBEA" stopOpacity="0.96" />
+          <stop offset="38%" stopColor="#FFF4DB" stopOpacity="0.52" />
+          <stop offset="100%" stopColor="#FFF4DB" stopOpacity="0" />
+        </radialGradient>
+        {!active && (
+          <radialGradient id={socketId}>
+            <stop offset="48%" stopColor="#291B0C" stopOpacity="0.36" />
+            <stop offset="100%" stopColor="#291B0C" stopOpacity="0" />
+          </radialGradient>
+        )}
+        <pattern id={patternId} width={TRACK_WIDTH} height={COIL_PITCH} patternUnits="userSpaceOnUse">
+          {/* The thumb recolours the same wire; its shadow is already on the paper. */}
+          {!active && <CoilContact socketId={socketId} />}
+          <g fill="none" strokeLinecap="round">
+            <path d={WIRE_ARC} stroke={`url(#${metalId})`} strokeWidth={WIRE_RADIUS * 2} />
+            <path
+              d={WIRE_ARC}
+              transform="translate(0 2.2)"
+              stroke={active ? "#4A1706" : "#121210"}
+              strokeWidth="0.8"
+              strokeOpacity="0.62"
+            />
+            <path d={WIRE_ARC} transform="translate(0 -1.9)" stroke={`url(#${glintId})`} />
+          </g>
+        </pattern>
+      </defs>
+      <rect width={TRACK_WIDTH} height="100%" fill={`url(#${patternId})`} />
+    </svg>
+  );
+};
 
 export const SpiralBindingScrollbar: React.FC<SpiralBindingScrollbarProps> = ({
   scrollRef,
@@ -39,11 +138,7 @@ export const SpiralBindingScrollbar: React.FC<SpiralBindingScrollbarProps> = ({
   pulse = null,
 }) => {
   const uid = useId().replace(/:/g, "");
-  const basePatternId = `bp-spiral-base-${uid}`;
-  const activePatternId = `bp-spiral-active-${uid}`;
   const seamShadowId = `bp-spiral-seam-${uid}`;
-  const baseCoilGradId = `bp-spiral-coil-${uid}`;
-  const activeCoilGradId = `bp-spiral-active-coil-${uid}`;
 
   const trackRef = useRef<HTMLDivElement>(null);
   const flexWrapRef = useRef<HTMLDivElement>(null);
@@ -56,31 +151,8 @@ export const SpiralBindingScrollbar: React.FC<SpiralBindingScrollbarProps> = ({
     if (!pulse || !el) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const anim =
-      pulse.kind === "attach"
-        ? el.animate(
-            [
-              { transform: "translate3d(0, 0, 0)", offset: 0 },
-              { transform: "translate3d(0, 0, 0)", offset: 0.42 },
-              { transform: "translate3d(-1px, 2.2px, 0)", offset: 0.76 },
-              { transform: "translate3d(0, -0.4px, 0)", offset: 0.9 },
-              { transform: "translate3d(0, 0, 0)", offset: 1 },
-            ],
-            { duration: 560, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
-          )
-        : el.animate(
-            [
-              { transform: "translate3d(0, 0, 0)", offset: 0 },
-              { transform: "translate3d(2.6px, -1.5px, 0)", offset: 0.22 },
-              { transform: "translate3d(-0.6px, 0.5px, 0)", offset: 0.52 },
-              { transform: "translate3d(0, 0, 0)", offset: 1 },
-            ],
-            { duration: 500, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
-          );
-
-    return () => {
-      anim.cancel();
-    };
+    const animation = flexBinding(el, pulse.kind);
+    return () => animation.cancel();
   }, [pulse]);
 
   const draggingRef = useRef(false);
@@ -250,22 +322,16 @@ export const SpiralBindingScrollbar: React.FC<SpiralBindingScrollbarProps> = ({
     const scrollEl = resolveScrollEl();
     if (!scrollEl) return;
 
-    let handled = true;
-    if (e.key === "ArrowDown") scrollEl.scrollTop += 72;
-    else if (e.key === "ArrowUp") scrollEl.scrollTop -= 72;
-    else if (e.key === "PageDown") {
-      scrollEl.scrollTop += scrollEl.clientHeight * 0.8;
-    } else if (e.key === "PageUp") {
-      scrollEl.scrollTop -= scrollEl.clientHeight * 0.8;
-    } else if (e.key === "Home") {
-      scrollEl.scrollTop = 0;
-    } else if (e.key === "End") {
-      scrollEl.scrollTop = scrollEl.scrollHeight;
-    } else {
-      handled = false;
-    }
-
-    if (handled) e.preventDefault();
+    const line = 72;
+    const page = scrollEl.clientHeight * 0.8;
+    const offsets = new Map([
+      ["ArrowDown", line], ["ArrowUp", -line], ["PageDown", page], ["PageUp", -page],
+      ["Home", -scrollEl.scrollTop], ["End", scrollEl.scrollHeight],
+    ]);
+    const movement = offsets.get(e.key);
+    if (movement === undefined) return;
+    e.preventDefault();
+    scrollEl.scrollTop += movement;
   };
 
   return (
@@ -287,19 +353,19 @@ export const SpiralBindingScrollbar: React.FC<SpiralBindingScrollbarProps> = ({
       onWheel={handleWheel}
       onKeyDown={handleKeyDown}
     >
-      <svg className="bp-spiral-bg" width="34" height="100%" aria-hidden="true">
+      <svg className="bp-spiral-bg" width={TRACK_WIDTH} height="100%" aria-hidden="true">
         <defs>
           <linearGradient id={seamShadowId} x1="0" y1="0" x2="1" y2="0">
             <stop offset="0%" stopColor="rgba(14, 14, 13, 0.13)" />
             <stop offset="100%" stopColor="rgba(14, 14, 13, 0)" />
           </linearGradient>
         </defs>
-        <rect x="0" y="0" width="16" height="100%" fill="#0E0E0D" />
-        <rect x="16" y="0" width="6" height="100%" fill={`url(#${seamShadowId})`} />
+        <rect x="0" y="0" width={PAPER_LEFT} height="100%" fill="#0E0E0D" />
+        <rect x={PAPER_LEFT} y="0" width="6" height="100%" fill={`url(#${seamShadowId})`} />
         <line
-          x1="16"
+          x1={PAPER_LEFT}
           y1="0"
-          x2="16"
+          x2={PAPER_LEFT}
           y2="100%"
           stroke="rgba(14, 14, 13, 0.2)"
           strokeWidth="1"
@@ -308,70 +374,20 @@ export const SpiralBindingScrollbar: React.FC<SpiralBindingScrollbarProps> = ({
 
       <div ref={flexWrapRef} className="bp-spiral-flex-wrap" aria-hidden="true">
         <div ref={coilsRef} className="bp-spiral-coils">
-          <svg className="bp-spiral-svg" width="34" height="100%">
-            <defs>
-              <linearGradient id={baseCoilGradId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#7A736A" />
-                <stop offset="26%" stopColor="#5F5A53" />
-                <stop offset="64%" stopColor="#363430" />
-                <stop offset="100%" stopColor="#1D1C1A" />
-              </linearGradient>
-              <pattern
-                id={basePatternId}
-                width="34"
-                height={COIL_PITCH}
-                patternUnits="userSpaceOnUse"
-              >
-                <circle
-                  cx="6"
-                  cy="14"
-                  r="3"
-                  fill="#060605"
-                  stroke="rgba(244, 239, 230, 0.18)"
-                  strokeWidth="0.85"
-                />
-                <path
-                  d={COIL_SHADOW_FAR_PATH}
-                  fill="rgba(14, 14, 13, 0.11)"
-                />
-                <path
-                  d={COIL_SHADOW_NEAR_PATH}
-                  fill="rgba(14, 14, 13, 0.12)"
-                />
-                <path d={COIL_BODY_PATH} fill={`url(#${baseCoilGradId})`} />
-                <path
-                  d={COIL_UNDERSIDE_PATH}
-                  stroke="#121210"
-                  strokeWidth="0.7"
-                  strokeOpacity="0.65"
-                  strokeLinecap="round"
-                  fill="none"
-                />
-                <path
-                  d={COIL_CREST_PATH}
-                  stroke="#F4EFE6"
-                  strokeWidth="0.8"
-                  strokeOpacity="0.42"
-                  strokeLinecap="round"
-                  fill="none"
-                />
-              </pattern>
-            </defs>
-            <rect width="34" height="100%" fill={`url(#${basePatternId})`} />
-          </svg>
+          <CoilStrip />
         </div>
 
         <div ref={thumbRef} className="bp-spiral-thumb">
           <svg
             className="bp-spiral-bg"
-            width="34"
+            width={TRACK_WIDTH}
             height="100%"
             aria-hidden="true"
           >
             <line
-              x1="16"
+              x1={PAPER_LEFT}
               y1="0"
-              x2="16"
+              x2={PAPER_LEFT}
               y2="100%"
               stroke="#D94E1F"
               strokeWidth="1.5"
@@ -380,49 +396,7 @@ export const SpiralBindingScrollbar: React.FC<SpiralBindingScrollbarProps> = ({
           </svg>
 
           <div ref={thumbCoilsRef} className="bp-spiral-thumb-coils">
-            <svg className="bp-spiral-svg" width="34" height="100%">
-              <defs>
-                <linearGradient id={activeCoilGradId} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#EC6F43" />
-                  <stop offset="28%" stopColor="#D94E1F" />
-                  <stop offset="70%" stopColor="#A23612" />
-                  <stop offset="100%" stopColor="#6F240B" />
-                </linearGradient>
-                <pattern
-                  id={activePatternId}
-                  width="34"
-                  height={COIL_PITCH}
-                  patternUnits="userSpaceOnUse"
-                >
-                  <path
-                    d={COIL_SHADOW_FAR_PATH}
-                    fill="rgba(14, 14, 13, 0.1)"
-                  />
-                  <path
-                    d={COIL_SHADOW_NEAR_PATH}
-                    fill="rgba(14, 14, 13, 0.12)"
-                  />
-                  <path d={COIL_BODY_PATH} fill={`url(#${activeCoilGradId})`} />
-                  <path
-                    d={COIL_UNDERSIDE_PATH}
-                    stroke="#4A1706"
-                    strokeWidth="0.7"
-                    strokeOpacity="0.6"
-                    strokeLinecap="round"
-                    fill="none"
-                  />
-                  <path
-                    d={COIL_CREST_PATH}
-                    stroke="#F4EFE6"
-                    strokeWidth="0.8"
-                    strokeOpacity="0.48"
-                    strokeLinecap="round"
-                    fill="none"
-                  />
-                </pattern>
-              </defs>
-              <rect width="34" height="100%" fill={`url(#${activePatternId})`} />
-            </svg>
+            <CoilStrip active />
           </div>
         </div>
       </div>

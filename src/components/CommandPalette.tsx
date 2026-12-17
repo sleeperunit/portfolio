@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { PORTFOLIO } from "../data";
-import { DOCS_CONFIG } from "../docsData";
+import { GUIDES } from "../docsData";
+import { PROJECT_INDEX_PATH } from "./blueprint/guideMotion";
 import { useTheme } from "../context/ThemeContext";
 import { useViewNavigate } from "../hooks/useViewNavigate";
 import { SearchIcon } from "./Icons";
@@ -57,15 +58,15 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         id: "sec-projects",
         group: "Sections",
         label: "Selected Work",
-        meta: "/#projects",
-        run: () => viewNavigate("/#projects"),
+        meta: PROJECT_INDEX_PATH,
+        run: () => viewNavigate(PROJECT_INDEX_PATH),
       },
       {
         id: "sec-skills",
         group: "Sections",
-        label: "Skills and Ecosystem",
-        meta: "/#skills",
-        run: () => viewNavigate("/#skills"),
+        label: "Stack and Skills",
+        meta: "/#stack",
+        run: () => viewNavigate("/#stack"),
       },
       {
         id: "sec-experience",
@@ -90,24 +91,21 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       },
     ];
 
-    const projects: PaletteItem[] = PORTFOLIO.projects.map((p) => ({
-      id: `proj-${p.id}`,
+    const projects: PaletteItem[] = PORTFOLIO.projects.map(project => ({
+      id: `proj-${project.id}`,
       group: "Projects",
-      label: p.name,
-      meta: `${p.type.toUpperCase()} / ${p.tags[0] ?? "Rust"}`,
-      run: () => viewNavigate(`/projects/${p.id}`),
+      label: project.name,
+      meta: `${project.type.toUpperCase()} / ${project.tags[0]}`,
+      run: () => viewNavigate(`/projects/${project.id}`),
     }));
 
-    const docs: PaletteItem[] = Object.entries(DOCS_CONFIG).flatMap(
-      ([projectId, config]) =>
-        config.pages.map((page) => ({
-          id: `doc-${projectId}-${page.id}`,
-          group: "Documentation" as const,
-          label: `${config.name}: ${page.title}`,
-          meta: `/docs/${projectId}/${page.id}`,
-          run: () => viewNavigate(`/docs/${projectId}/${page.id}`),
-        })),
-    );
+    const docs: PaletteItem[] = GUIDES.map(({ projectId, project, page, path }) => ({
+      id: `doc-${projectId}-${page.id}`,
+      group: "Documentation",
+      label: `${project.name}: ${page.title}`,
+      meta: path,
+      run: () => viewNavigate(path),
+    }));
 
     const actions: PaletteItem[] = [
       {

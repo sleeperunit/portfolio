@@ -1,122 +1,115 @@
+import type { PaperCorner, SheetBounds } from "./paperSurface.ts";
+
 export const OPEN_DOCK_MS = 580;
 export const CLOSE_FALL_MS = 740;
+export const TEAR_DISTANCE = 88;
+export const REST_ANGLE = Math.PI / 4;
+const SPRING_STIFFNESS = 320;
+const AIR_DAMPING = 30;
+const FALL_DRAG = 0.96;
+const FALL_START = 0.23;
+export const UNZIP_END = 0.36;
+const ELASTIC_LIMIT = TEAR_DISTANCE * 0.5;
+const CLEARANCE = 1.35;
+const MAX_STEP = 1 / 120;
+const TO_RADIANS = Math.PI / 180;
 
-export interface KeywayFrame {
-  x: number;
-  y: number;
-  rotateDeg: number;
-  rotateXDeg: number;
-  rotateYDeg: number;
-  skewYDeg: number;
-  scaleX: number;
-  scaleY: number;
-  underScale: number;
-  shadowAlpha: number;
-  borderAlpha: number;
-  tearProgress: number;
-  crumpleOpacity: number;
+export interface Pull {
+  corner: PaperCorner;
+  distance: number;
+  direction: number;
 }
 
-const clamp01 = (v: number): number => Math.max(0, Math.min(1, v));
+export interface SheetPose extends Pull {
+  rotation: number;
+  offsetX: number;
+  offsetY: number;
+  elevation: number;
+  bow: number;
+  released: number;
+}
 
-const smoothstep = (edge0: number, edge1: number, x: number): number => {
-  const t = clamp01((x - edge0) / Math.max(1e-6, edge1 - edge0));
-  return t * t * (3 - 2 * t);
-};
+export function progressBetween(position: number, start: number, end: number): number {
+  const ratio = Math.max(0, Math.min(1, (position - start) / (end - start)));
+  return ratio * ratio * (3 - 2 * ratio);
+}
 
-const smootherstep = (edge0: number, edge1: number, x: number): number => {
-  const t = clamp01((x - edge0) / Math.max(1e-6, edge1 - edge0));
-  return t * t * t * (t * (t * 6 - 15) + 10);
-};
+export function createPull(): Pull {
+  return { corner: "top", distance: 0, direction: REST_ANGLE };
+}
 
-/**
- * Smooth Keyway Shear Dock (attach):
- * Incoming sheet glides smoothly in elevated (-16px above coil axles) and tilted,
- * squares up flush at the binding edge, then shears cleanly downward into locked keyway seat.
- */
-export const computeKeywayAttachFrame = (
-  t: number,
-  stageWidth: number,
-): KeywayFrame => {
-  const p = clamp01(t);
-  const w = Math.max(320, stageWidth);
+interface Spring {
+  position: number;
+  speed: number;
+}
 
-  const glideRem = Math.pow(1 - p, 4.4);
-  const x = w * 1.02 * glideRem;
+// Semi-implicit, unit-mass bending mode. Substep a slow frame instead of stiffening the paper.
+export function stepSpring(spring: Spring, target: number, seconds: number): boolean {
+  for (let remaining = seconds; remaining > 0; remaining -= MAX_STEP) {
+    const step = Math.min(MAX_STEP, remaining);
+    const force = SPRING_STIFFNESS * (target - spring.position) - AIR_DAMPING * spring.speed;
+    spring.speed += force * step;
+    spring.position += spring.speed * step;
+  }
+  if (Math.abs(spring.position - target) > 0.05 || Math.abs(spring.speed) > 0.5) return true;
+  spring.position = target;
+  spring.speed = 0;
+  return false;
+}
 
-  const dropProgress = smootherstep(0.42, 0.9, p);
-  const seatSettle = Math.sin(Math.PI * smoothstep(0.84, 1, p)) * 1.4;
-  const y = -16 * (1 - dropProgress) + seatSettle;
-
-  const rotateDeg = 2.2 * Math.pow(1 - p, 3.2);
-  const scale = 0.986 + 0.014 * smootherstep(0, 0.78, p);
-  const underScale = 1 - 0.015 * smootherstep(0.08, 0.92, p);
-
-  const shadowAlpha = 0.18 * (1 - smoothstep(0.72, 1, p));
-  const borderAlpha = 1 - smoothstep(0.78, 1, p);
-
+export function liftPose(pull: Pull): SheetPose {
+  const tension = progressBetween(pull.distance, ELASTIC_LIMIT, TEAR_DISTANCE * 2);
+  const direction = pull.corner === "top" ? 1 : -1;
   return {
-    x,
-    y,
-    rotateDeg,
-    rotateXDeg: 0,
-    rotateYDeg: 0,
-    skewYDeg: 0,
-    scaleX: scale,
-    scaleY: scale,
-    underScale,
-    shadowAlpha,
-    borderAlpha,
-    tearProgress: 0,
-    crumpleOpacity: 0,
+    ...pull,
+    rotation: direction * tension * 0.016,
+    offsetX: 12 * tension,
+    offsetY: direction * 5 * tension,
+    elevation: tension * 5,
+    bow: tension * 23,
+    released: progressBetween(pull.distance, TEAR_DISTANCE * 0.7, TEAR_DISTANCE * 2) * 0.72,
   };
-};
+}
 
-/**
- * Perforation Tear + 3D Paper Crumple + Gravity Fall (detach):
- * Unzips top-to-bottom along the spiral holes with jagged paper teeth, buckles cleanly
- * with faceted crumple shading in 3D, and falls past the bottom edge at full cardstock density.
- */
-export const computeKeywayFallFrame = (
-  t: number,
-  stageHeight: number,
-): KeywayFrame => {
-  const p = clamp01(t);
-  const h = Math.max(480, stageHeight);
-
-  const rip = smootherstep(0, 0.3, p);
-  const tearProgress = smootherstep(0.03, 0.34, p);
-  const fallRaw = clamp01((p - 0.22) / 0.78);
-
-  const x = 16 * rip + 165 * Math.pow(fallRaw, 1.32);
-  const y = -10 * rip + (h + 300) * Math.pow(fallRaw, 2.12);
-  const rotateDeg = 2.2 * rip + 17.5 * Math.pow(fallRaw, 1.38);
-
-  const rotateXDeg = 16 * Math.sin(Math.PI * Math.min(1, fallRaw * 1.08));
-  const rotateYDeg = -17 * smootherstep(0, 0.72, fallRaw);
-  const skewYDeg = 2.2 * Math.sin(Math.PI * Math.min(1, p * 1.25));
-  const scaleX = 1 - 0.055 * smootherstep(0.15, 0.85, p);
-  const scaleY = 1 - 0.025 * smootherstep(0.2, 0.9, p);
-
-  const crumpleOpacity = smootherstep(0.14, 0.56, p);
-  const underScale = 0.985 + 0.015 * smootherstep(0.18, 0.85, p);
-
-  const shadowAlpha = 0.22 * smoothstep(0, 0.22, p);
-  const borderAlpha = 0;
-
+export function attachPose(progress: number, width: number, grip = createPull()): SheetPose {
+  const glide = (1 - progress) ** 4.4;
+  const seating = 1 - progressBetween(progress, 0.42, 0.9);
+  const settle = Math.sin(Math.PI * progressBetween(progress, 0.84, 1));
   return {
-    x,
-    y,
-    rotateDeg,
-    rotateXDeg,
-    rotateYDeg,
-    skewYDeg,
-    scaleX,
-    scaleY,
-    underScale,
-    shadowAlpha,
-    borderAlpha,
-    tearProgress,
-    crumpleOpacity,
+    ...grip,
+    distance: grip.distance * Math.sin(Math.PI * progress),
+    rotation: 2.2 * TO_RADIANS * (1 - progress) ** 3.2,
+    offsetX: width * 1.02 * glide,
+    offsetY: -16 * seating + settle * 1.4,
+    elevation: 24 * seating,
+    bow: 18 * Math.sin(progress * Math.PI),
+    released: 1 - progressBetween(progress, 0.76, 1),
   };
-};
+}
+
+// Integrated vertical displacement for dv/dt = gravity - drag * velocity, starting at rest.
+function fallingDistance(seconds: number, gravity: number): number {
+  return gravity * (seconds + Math.expm1(-FALL_DRAG * seconds) / FALL_DRAG) / FALL_DRAG;
+}
+
+export function fallPose(progress: number, bounds: SheetBounds, grip: Pull): SheetPose {
+  const initial = liftPose(grip);
+  const sign = grip.corner === "top" ? 1 : -1;
+  const rip = progressBetween(progress, 0, UNZIP_END);
+  const falling = Math.max(0, (progress - FALL_START) / (1 - FALL_START));
+  const duration = (1 - FALL_START) * CLOSE_FALL_MS / 1000;
+  const travel = bounds.height * CLEARANCE + bounds.width * 0.36;
+  const gravity = travel / fallingDistance(duration, 1);
+  const flex = Math.sin(falling * Math.PI);
+  return {
+    corner: grip.corner,
+    direction: grip.direction,
+    distance: grip.distance * (1 - falling) + 68 * rip * (1 - falling),
+    rotation: initial.rotation + sign * TO_RADIANS * (2 * rip + 17 * falling ** 1.4),
+    offsetX: initial.offsetX + rip * 18 + 158 * falling ** 1.3,
+    offsetY: initial.offsetY - sign * 10 * rip + fallingDistance(falling * duration, gravity),
+    elevation: initial.elevation + rip * 12 + flex * 24,
+    bow: initial.bow * (1 - falling) + rip * 18 + flex * 46,
+    released: initial.released + (1 - initial.released) * rip,
+  };
+}

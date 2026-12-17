@@ -1,5 +1,14 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
+import { PrismLight as SyntaxHighlighter } from "react-syntax-highlighter";
+import bash from "react-syntax-highlighter/dist/esm/languages/prism/bash";
+import python from "react-syntax-highlighter/dist/esm/languages/prism/python";
+import rust from "react-syntax-highlighter/dist/esm/languages/prism/rust";
+import toml from "react-syntax-highlighter/dist/esm/languages/prism/toml";
+
+// Keep the full Prism language catalog out of the notebook bundle.
+for (const [language, grammar] of Object.entries({ bash, python, rust, toml })) {
+  SyntaxHighlighter.registerLanguage(language, grammar);
+}
 
 interface BlueprintCodeBlockProps {
   label: string;

@@ -1,0 +1,91 @@
+.bp-paper-optics,
+.bp-paper-corner {
+  position: absolute;
+  z-index: 23;
+  pointer-events: none;
+}
+
+.bp-paper-optics {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.bp-paper-corner {
+  --corner-size: 46px;
+  width: var(--corner-size);
+  height: var(--corner-size);
+  right: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+  touch-action: none;
+  user-select: none;
+  pointer-events: auto;
+  cursor: grab;
+  background: linear-gradient(45deg, transparent 76%, #c6b9a7 78%, #e2d9c8 86%, #fff9e9);
+}
+
+.bp-paper-corner.is-top { top: 0; }
+.bp-paper-corner.is-bottom { bottom: 0; transform: scaleY(-1); }
+.bp-paper-corner:active { cursor: grabbing; }
+.bp-paper-corner:focus-visible { background: var(--bp-orange); }
+
+.bp-plate[data-bending] ~ .bp-paper-corner:not(:focus-visible) {
+  background: transparent;
+}
+
+.bp-plate[data-bending] { will-change: transform, clip-path; }
+.bp-plate.is-underlay { pointer-events: none; }
+
+@media (max-width: 900px) {
+  .bp-paper-optics, .bp-paper-corner { position: fixed; z-index: 27; }
+  .bp-paper-corner { --corner-size: 44px; }
+}
+
+/* Only the print moves between routes. Keep the spine, wire and mobile toolbar above it. */
+.bp-route-layer {
+  position: fixed;
+  z-index: 16;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.bp-route-print {
+  height: 100%;
+  overflow: hidden;
+  background: var(--bp-paper-background);
+}
+
+.bp-workspace[data-sheet-turn="attach"] {
+  position: relative;
+  z-index: 17;
+  background: transparent;
+  overflow: clip;
+  /* The guide outline mounts after its headings are indexed. Keep the mesh at the toolbar. */
+  overflow-anchor: none;
+}
+
+[data-sheet-turn] [data-bending] {
+  will-change: transform, clip-path;
+}
+
+[data-sheet-turn] [data-bending] .bp-plate-keyways {
+  visibility: hidden;
+}
+
+.bp-route-optics {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  pointer-events: none;
+}
+
+@media (max-width: 900px) {
+  .bp-shell:has(.bp-route-layer) > .bp-spine,
+  .is-docs:has(.bp-route-layer) .bp-spine-top {
+    z-index: 18;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bp-paper-optics, .bp-paper-corner, .bp-route-layer, .bp-route-optics { display: none; }
+}

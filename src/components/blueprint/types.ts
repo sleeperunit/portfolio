@@ -4,7 +4,7 @@ export type FoldDirection = "forward" | "backward";
 
 export type PlateSelection = { kind: "project"; id: string };
 
-export interface SectionSpec {
+interface SectionSpec {
   id: SectionId;
   label: string;
 }

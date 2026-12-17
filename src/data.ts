@@ -1,15 +1,9 @@
-export interface ProjectFeature {
+interface ProjectFeature {
   title: string;
   desc: string;
 }
 
-export interface ProjectInstallStep {
-  title: string;
-  code: string;
-  language?: string;
-}
-
-export interface ProjectUsageExample {
+interface ProjectExample {
   title: string;
   code: string;
   language?: string;
@@ -32,13 +26,8 @@ export interface Project {
   pypi?: string;
   docsPath?: string;
   features: ProjectFeature[];
-  installation?: {
-    python?: string;
-    rust?: string;
-    cli?: string;
-    steps?: ProjectInstallStep[];
-  };
-  usage?: ProjectUsageExample[];
+  installation?: ProjectExample[];
+  usage?: ProjectExample[];
 }
 
 export interface SkillGroup {
@@ -51,7 +40,7 @@ export interface SkillGroup {
   usedIn: string[];
 }
 
-export interface ExperienceCohort {
+interface ExperienceCohort {
   title: string;
   period: string;
 }
@@ -106,7 +95,7 @@ export const PORTFOLIO = {
       summary:
         "Core languages for backend services, systems programming, smart contracts, and native extensions.",
       items: ["Rust", "Python", "SQL"],
-      usedIn: ["subgrain", "pixel-archives", "raiku-simulator", "mapradar", "envcipher"],
+      usedIn: ["wayfare", "subgrain", "pixel-archives", "raiku-simulator", "mapradar", "envcipher"],
     },
     {
       id: "frameworks",
@@ -127,7 +116,7 @@ export const PORTFOLIO = {
         "Celery",
         "Git",
       ],
-      usedIn: ["subgrain", "pixel-archives", "raiku-simulator", "mapradar"],
+      usedIn: ["wayfare", "subgrain", "pixel-archives", "raiku-simulator", "mapradar"],
     },
     {
       id: "storage",
@@ -145,7 +134,7 @@ export const PORTFOLIO = {
         "SQLite",
         "Moka",
       ],
-      usedIn: ["subgrain", "pixel-archives", "mapradar"],
+      usedIn: ["wayfare", "subgrain", "pixel-archives", "mapradar"],
     },
   ] as SkillGroup[],
   experience: [
@@ -235,6 +224,39 @@ export const PORTFOLIO = {
   ] as HonorItem[],
   projects: [
     {
+      id: "wayfare",
+      name: "wayfare",
+      type: "app",
+      lead: "Offline-first transport discovery and crowdsourced fare mapping for Nigeria's informal transit networks.",
+      desc: "An offline-first transport discovery and fare-mapping platform for danfo buses, minibuses, keke, shared taxis, and interstate transport. Commuters find A-to-B routes, compare real fares, and share local transport updates without creating an account.",
+      detail:
+        "Built around community-contributed data and bundled City Packs covering all 36 states and the FCT. A FastAPI and PostGIS backend handles fare aggregation and route updates, while a React PWA provides offline routing, map editing, and a floating control for sharing fares on the go.",
+      tech: "Python, FastAPI, PostgreSQL, PostGIS, React, TypeScript, MapLibre GL, Docker",
+      tags: ["Python", "FastAPI", "PostgreSQL", "PostGIS", "React", "TypeScript", "MapLibre GL", "Docker"],
+      command: "docker compose up --build",
+      url: "https://wayfare.pxxl.pro",
+      github: "https://github.com/sleeperunit/wayfare",
+      docsPath: "/docs/wayfare/overview",
+      features: [
+        {
+          title: "No-Account Participation",
+          desc: "Device-based ECDSA P-256 request signing, automatic identity recovery, and idempotent requests let anyone contribute securely without registering or sharing personal information.",
+        },
+        {
+          title: "Offline-First Route Discovery",
+          desc: "Bundled City Packs enable direct A-to-B route discovery without a connection, with OpenStreetMap place lookup and OSRM road snapping added when online.",
+        },
+        {
+          title: "Community-Powered Fares",
+          desc: "Riders record fares with transport mode, traffic conditions, boarding details, and optional privacy-trimmed GPS tracks. Outlier fares are filtered statistically, and nearby riders can be asked for current prices through location-targeted micro-surveys.",
+        },
+        {
+          title: "Open Transit Data",
+          desc: "Every City Pack exposes cached JSON, ODbL-licensed GeoJSON exports, and GTFS-Frequency archives for interoperability and further development.",
+        },
+      ],
+    },
+    {
       id: "subgrain",
       name: "subgrain",
       type: "app",
@@ -313,9 +335,9 @@ export const PORTFOLIO = {
           desc: "Supports hybrid auction modes, configurable slot counts, and adjustable AOT allocation ratios for repeatable experiments.",
         },
       ],
-      installation: {
-        rust: "cargo install --path .",
-      },
+      installation: [
+        { title: "Rust / Cargo", code: "cargo install --path ." },
+      ],
       usage: [
         {
           title: "Run Simulation",
@@ -374,11 +396,11 @@ export const PORTFOLIO = {
           desc: "Cache API responses in memory using Moka to reduce redundant requests and Google Maps API usage.",
         },
       ],
-      installation: {
-        python: "uv add mapradar",
-        rust: '[dependencies]\nmapradar = "0.6"',
-        cli: "cargo install mapradar",
-      },
+      installation: [
+        { title: "Python / uv", code: "uv add mapradar" },
+        { title: "Rust / Cargo", language: "toml", code: '[dependencies]\nmapradar = "0.6"' },
+        { title: "CLI", code: "cargo install mapradar" },
+      ],
       usage: [
         {
           title: "Python (Async)",
@@ -419,10 +441,10 @@ export const PORTFOLIO = {
           desc: "Encrypt environment files before committing code, then securely load secrets when running local applications.",
         },
       ],
-      installation: {
-        python: "pip install envcipher",
-        rust: "cargo install envcipher",
-      },
+      installation: [
+        { title: "Python / uv", code: "pip install envcipher" },
+        { title: "Rust / Cargo", code: "cargo install envcipher" },
+      ],
       usage: [
         {
           title: "CLI Workflow",

@@ -1,5 +1,5 @@
 import type React from "react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   useMotionValue,
   useReducedMotion,
@@ -29,6 +29,30 @@ function useCompactLayout(): boolean {
   }, []);
 
   return isCompact;
+}
+
+function useCardElevation(
+  listRef: React.RefObject<HTMLDivElement>,
+  activeId: string | null,
+  smoothY: MotionValue<number>,
+): void {
+  useEffect(() => {
+    if (activeId === null) return;
+    const card = listRef.current?.querySelector<HTMLElement>(
+      ".bp-stack-row-wrap.is-active .bp-stack-card",
+    );
+    if (!card) return;
+
+    const syncHeight = (offsetY: number) => {
+      card.style.setProperty("--bp-card-parallax-y", `${offsetY}px`);
+    };
+    syncHeight(smoothY.get());
+    const unsubscribe = smoothY.on("change", syncHeight);
+    return () => {
+      unsubscribe();
+      card.style.removeProperty("--bp-card-parallax-y");
+    };
+  }, [activeId, listRef, smoothY]);
 }
 
 export interface HoverCardListControls {
@@ -72,22 +96,18 @@ export function useHoverCardList(): HoverCardListControls {
   const smoothY = useSpring(rawY, SPRING_PARALLAX);
 
   const activeId = isCompact ? pinnedId : hoveredId ?? pinnedId;
+  useCardElevation(listRef, isCompact || reducedMotion ? null : activeId, smoothY);
 
-  const clearAll = () => {
+  const clearAll = useCallback(() => {
     setHoveredId(null);
     setPinnedId(null);
     rawX.set(0);
     rawY.set(0);
-  };
+  }, [rawX, rawY]);
 
   useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setHoveredId(null);
-        setPinnedId(null);
-        rawX.set(0);
-        rawY.set(0);
-      }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") clearAll();
     };
     const onPointerDown = (e: PointerEvent) => {
       if (isCompact) return;
@@ -102,7 +122,7 @@ export function useHoverCardList(): HoverCardListControls {
       window.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("pointerdown", onPointerDown);
     };
-  }, [isCompact, rawX, rawY]);
+  }, [isCompact, clearAll]);
 
   const handleRowMouseMove = (e: React.MouseEvent<HTMLButtonElement>) => {
     if (reducedMotion || isCompact) return;

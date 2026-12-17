@@ -1,55 +1,23 @@
-import React, { useEffect, useState } from "react";
-import { Link, Navigate, useParams } from "react-router-dom";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
-import { DOCS_CONFIG } from "../docsData";
+import React, { useLayoutEffect, useRef, useState } from "react";
+import { Link, Navigate, useLocation, useParams } from "react-router-dom";
+import { findGuide, GUIDES, PROJECTS, type Guide } from "../docsData";
 import { SITE_URL, useDocumentMeta } from "../hooks/useDocumentMeta";
-import { useViewNavigate } from "../hooks/useViewNavigate";
-import { Button } from "../components/Button";
-import { CodeBlock } from "../components/CodeBlock";
-import { ArrowLeftIcon, ArrowRightIcon } from "../components/Icons";
+import { BlueprintPageShell } from "../components/blueprint/BlueprintPageShell";
+import { ChevronLeftIcon, ChevronRightIcon, GridIndexIcon, RadarGlyph } from "../components/Icons";
+import { GuideArticle } from "./GuideArticle";
 
-const PROJECT_KEYS = Object.keys(DOCS_CONFIG);
-
-export const Docs: React.FC = () => {
-  const { projectId, pageId } = useParams();
-  const viewNavigate = useViewNavigate();
-  const [sidebarOpen, setSidebarOpen] = useState(
-    () => typeof window !== "undefined" && window.innerWidth > 980,
-  );
-
-  useEffect(() => {
-    const onResize = () => {
-      if (window.innerWidth <= 980) {
-        setSidebarOpen(false);
-      }
-    };
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
-
-  const validProjectId =
-    projectId && DOCS_CONFIG[projectId] ? projectId : PROJECT_KEYS[0];
-  const projectConfig = DOCS_CONFIG[validProjectId];
-  const validPageId =
-    pageId && projectConfig.pages.some((p) => p.id === pageId)
-      ? pageId
-      : projectConfig.pages[0].id;
-  const currentPage =
-    projectConfig.pages.find((p) => p.id === validPageId) ??
-    projectConfig.pages[0];
-
+function useGuideMeta({ projectId, project, page, path }: Guide) {
   useDocumentMeta({
-    title: `${currentPage.title} | ${projectConfig.name} Docs | sleeperunit`,
-    description: `Technical documentation for ${projectConfig.name}: ${currentPage.title}. Written by Precious Iheanyi (sleeperunit).`,
-    path: `/docs/${validProjectId}/${validPageId}`,
+    title: `${page.title} | ${project.name} Docs | sleeperunit`,
+    description: `Technical documentation for ${project.name}: ${page.title}. Written by Precious Iheanyi (sleeperunit).`,
+    path,
     type: "article",
     jsonLd: [
       {
         "@context": "https://schema.org",
         "@type": "TechArticle",
-        headline: `${projectConfig.name} - ${currentPage.title}`,
-        url: `${SITE_URL}/docs/${validProjectId}/${validPageId}`,
+        headline: `${project.name} - ${page.title}`,
+        url: `${SITE_URL}${path}`,
         author: {
           "@type": "Person",
           name: "Precious Iheanyi",
@@ -65,208 +33,151 @@ export const Docs: React.FC = () => {
           {
             "@type": "ListItem",
             position: 2,
-            name: projectConfig.name,
-            item: `${SITE_URL}/projects/${validProjectId}`,
+            name: project.name,
+            item: `${SITE_URL}/projects/${projectId}`,
           },
-          {
-            "@type": "ListItem",
-            position: 3,
-            name: currentPage.title,
-            item: `${SITE_URL}/docs/${validProjectId}/${validPageId}`,
-          },
+          { "@type": "ListItem", position: 3, name: page.title, item: `${SITE_URL}${path}` },
         ],
       },
     ],
   });
+}
 
-  useEffect(() => {
-    window.scrollTo(0, 0);
-    if (window.innerWidth <= 980) {
-      setSidebarOpen(false);
+function GuideIndex({ current }: { current: Guide }) {
+  const [expanded, setExpanded] = useState<string | null>(current.projectId);
+  return (
+    <nav className="bp-docs-index" aria-label="Documentation index">
+      {PROJECTS.map(([projectId, project]) => {
+        const open = expanded === projectId;
+        const active = current.projectId === projectId;
+        const groupId = `guides-${projectId}`;
+        return (
+          <div key={projectId}>
+            <button
+              type="button"
+              className={`bp-spine-toc-btn${active ? " is-active" : ""}`}
+              aria-expanded={open}
+              aria-controls={groupId}
+              onClick={() => setExpanded(open ? null : projectId)}
+            >
+              <span className="bp-spine-bullet" aria-hidden="true" />
+              {project.name}
+              <span className="bp-docs-sign" aria-hidden="true">{open ? "−" : "+"}</span>
+            </button>
+            <ul className="bp-docs-links" id={groupId} hidden={!open}>
+              {project.pages.map(page => (
+                <li key={page.id}>
+                  <Link
+                    to={`/docs/${projectId}/${page.id}`}
+                    aria-current={current.page === page ? "page" : undefined}
+                  >
+                    {page.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })}
+    </nav>
+  );
+}
+
+
+function GuideHeader({ current }: { current: Guide }) {
+  const { project, projectId, number } = current;
+  const projectPath = `/projects/${projectId}`;
+  return (
+    <header className="bp-plate-header bp-docs-header">
+      <div className="bp-plate-header-left">
+        <span className="bp-kicker">Docs</span>
+        <span className="bp-docs-project">{project.name}</span>
+      </div>
+      <div className="bp-docs-controls">
+        <span className="bp-docs-count" aria-label={`Guide ${number} of ${project.pages.length}`}>
+          {String(number).padStart(2, "0")} / {String(project.pages.length).padStart(2, "0")}
+        </span>
+        <Link to={projectPath} className="bp-proj-icon-link is-compact" aria-label={`Open ${project.name} project sheet`}>
+          <RadarGlyph><GridIndexIcon size={19} /></RadarGlyph>
+          <span className="bp-icon-tooltip is-left" aria-hidden="true">Project sheet</span>
+        </Link>
+      </div>
+    </header>
+  );
+}
+
+interface PagerLinkProps {
+  guide?: Guide;
+  direction: "Previous" | "Next";
+}
+
+function PagerLink({ guide, direction }: PagerLinkProps) {
+  if (!guide) return null;
+  const next = direction === "Next";
+  return (
+    <Link
+      to={guide.path}
+      className={`bp-docs-pager-item${next ? " is-next" : ""}`}
+      aria-label={`${direction}: ${guide.project.name}, ${guide.page.title}`}
+      rel={next ? "next" : "prev"}
+    >
+      <span className="bp-proj-icon-link" aria-hidden="true">
+        <RadarGlyph>{next ? <ChevronRightIcon /> : <ChevronLeftIcon />}</RadarGlyph>
+      </span>
+      <span className="bp-docs-pager-text">
+        <span className="bp-kicker">{direction} / {guide.project.name}</span>
+        <span className="bp-docs-pager-title">{guide.page.title}</span>
+      </span>
+    </Link>
+  );
+}
+
+function guideScrollTop() {
+  const identity = document.querySelector(".is-docs .bp-spine-top");
+  if (!identity) return 0;
+  // Preserve the visible part of the masthead, not the previous article's reading offset.
+  return window.scrollY + Math.min(0, identity.getBoundingClientRect().bottom);
+}
+
+export const Docs: React.FC = () => {
+  const { projectId, pageId } = useParams();
+  const { hash } = useLocation();
+  const current = findGuide(projectId, pageId);
+  const position = GUIDES.indexOf(current);
+  const previousGuide = useRef<Guide | null>(null);
+  useGuideMeta(current);
+
+  useLayoutEffect(() => {
+    // History must not scroll the mobile canvas out of view during a sheet exchange.
+    const restoration = window.history.scrollRestoration;
+    window.history.scrollRestoration = "manual";
+    return () => { window.history.scrollRestoration = restoration; };
+  }, []);
+
+  useLayoutEffect(() => {
+    const previous = previousGuide.current;
+    previousGuide.current = current;
+    if (hash && current === previous) return;
+    window.scrollTo({ top: previous ? guideScrollTop() : 0, behavior: "instant" });
+    if (!hash && previous !== null) {
+      document.getElementById("page-main-heading")?.focus({ preventScroll: true });
     }
-  }, [validProjectId, validPageId]);
+  }, [current, hash]);
 
-  if (projectId !== validProjectId || pageId !== validPageId) {
-    return (
-      <Navigate to={`/docs/${validProjectId}/${validPageId}`} replace />
-    );
-  }
-
-  const allPages = PROJECT_KEYS.flatMap((pKey) =>
-    DOCS_CONFIG[pKey].pages.map((p) => ({
-      projectId: pKey,
-      projectName: DOCS_CONFIG[pKey].name,
-      pageId: p.id,
-      title: p.title,
-    })),
-  );
-
-  const flatIndex = allPages.findIndex(
-    (entry) =>
-      entry.projectId === validProjectId && entry.pageId === validPageId,
-  );
-  const prevPage = flatIndex > 0 ? allPages[flatIndex - 1] : null;
-  const nextPage =
-    flatIndex >= 0 && flatIndex < allPages.length - 1
-      ? allPages[flatIndex + 1]
-      : null;
+  const redirect = projectId !== current.projectId || pageId !== current.page.id;
 
   return (
-    <div
-      className={`docs-shell ${sidebarOpen ? "" : "sidebar-collapsed"}`}
-    >
-      <aside
-        className={`docs-sidebar ${sidebarOpen ? "" : "is-hidden"}`}
-        aria-label="Documentation index"
-      >
-        <div className="docs-sidebar-head">Documentation / {allPages.length} Guides</div>
-        {PROJECT_KEYS.map((pKey, idx) => {
-          const cfg = DOCS_CONFIG[pKey];
-          return (
-            <div className="docs-group" key={pKey}>
-              <div className="docs-group-title">
-                {String(idx + 1).padStart(2, "0")}. {cfg.name}
-              </div>
-              <div className="docs-group-links">
-                {cfg.pages.map((page) => {
-                  const active =
-                    pKey === validProjectId && page.id === validPageId;
-                  return (
-                    <Link
-                      key={page.id}
-                      to={`/docs/${pKey}/${page.id}`}
-                      className={`docs-nav-item ${active ? "is-active" : ""}`}
-                    >
-                      {page.title}
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
-          );
-        })}
-      </aside>
-
-      <div className="docs-content">
-        <div className="docs-toolbar">
-          <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => setSidebarOpen((prev) => !prev)}
-            >
-              {sidebarOpen ? "Hide Index" : "Show Index"}
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => viewNavigate(`/projects/${validProjectId}`)}
-            >
-              Project Sheet
-            </Button>
-          </div>
-          <div className="docs-breadcrumb">
-            {projectConfig.name} / {currentPage.title}
-          </div>
-        </div>
-
-        <div id="page-main-heading" tabIndex={-1} />
-
-        <article className="docs-prose">
-          <ReactMarkdown
-            remarkPlugins={[remarkGfm]}
-            components={{
-              table({ children }) {
-                return (
-                  <div className="docs-table-wrap">
-                    <table>{children}</table>
-                  </div>
-                );
-              },
-              pre({ children }) {
-                return <>{children}</>;
-              },
-              code({ className, children, ...rest }) {
-                const match = /language-([\w-]+)/.exec(className || "");
-                const content = String(children).replace(/\n$/, "");
-                const isBlock = Boolean(match) || content.includes("\n");
-                if (isBlock) {
-                  return (
-                    <CodeBlock
-                      language={match ? match[1] : "text"}
-                      code={content}
-                    />
-                  );
-                }
-                return (
-                  <code className="inline-code" {...rest}>
-                    {children}
-                  </code>
-                );
-              },
-              a({ href, children }) {
-                if (href && href.startsWith("/")) {
-                  return (
-                    <Link
-                      to={href}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        viewNavigate(href);
-                      }}
-                    >
-                      {children}
-                    </Link>
-                  );
-                }
-                return (
-                  <a href={href} target="_blank" rel="noopener noreferrer">
-                    {children}
-                  </a>
-                );
-              },
-            }}
-          >
-            {currentPage.content}
-          </ReactMarkdown>
-        </article>
-
-        <div className="docs-pager">
-          <div>
-            {prevPage && (
-              <Button
-                variant="secondary"
-                onClick={() =>
-                  viewNavigate(
-                    `/docs/${prevPage.projectId}/${prevPage.pageId}`,
-                  )
-                }
-              >
-                <ArrowLeftIcon />
-                <span>
-                  {prevPage.projectName}: {prevPage.title}
-                </span>
-              </Button>
-            )}
-          </div>
-          <div>
-            {nextPage && (
-              <Button
-                variant="primary"
-                onClick={() =>
-                  viewNavigate(
-                    `/docs/${nextPage.projectId}/${nextPage.pageId}`,
-                  )
-                }
-              >
-                <span>
-                  {nextPage.projectName}: {nextPage.title}
-                </span>
-                <ArrowRightIcon />
-              </Button>
-            )}
-          </div>
-        </div>
+    <BlueprintPageShell activeNav="docs" wide guideIndex={<GuideIndex current={current} />}>
+      {redirect && <Navigate to={`${current.path}${hash}`} replace />}
+      <div className="bp-plate-inner bp-docs-sheet">
+        <GuideHeader current={current} />
+        <GuideArticle key={current.path} content={current.page.content}>
+          <nav className="bp-docs-pager" aria-label="Documentation pages">
+            <PagerLink guide={GUIDES[position - 1]} direction="Previous" />
+            <PagerLink guide={GUIDES[position + 1]} direction="Next" />
+          </nav>
+        </GuideArticle>
       </div>
-    </div>
+    </BlueprintPageShell>
   );
 };

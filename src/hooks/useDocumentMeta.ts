@@ -6,12 +6,10 @@ export const DEFAULT_SEO = {
   title: "Precious Iheanyi (sleeperunit) | Backend Engineer",
   description:
     "Precious Iheanyi (sleeperunit). Backend Engineer building resilient distributed systems, real-time infrastructure, and high-throughput APIs in Rust and Python.",
-  image: `${SITE_URL}/og-image.png`,
-  imageAlt:
-    "Precious Iheanyi (sleeperunit) portfolio showing Rust, Python, Solana projects and Raiku Ideathon 1st place recognition",
+
 };
 
-export interface DocumentMetaOptions {
+interface DocumentMetaOptions {
   title: string;
   description: string;
   path?: string;
@@ -60,8 +58,7 @@ export function useDocumentMeta({
 
   useEffect(() => {
     const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-    const canonicalUrl =
-      normalizedPath === "/" ? `${SITE_URL}/` : `${SITE_URL}${normalizedPath}`;
+    const canonicalUrl = `${SITE_URL}${normalizedPath}`;
 
     document.title = title;
     upsertMeta("name", "description", description);

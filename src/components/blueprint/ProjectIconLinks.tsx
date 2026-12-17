@@ -1,6 +1,14 @@
 import React from "react";
 import type { Project } from "../../data";
-import { CratesIcon, GitHubIcon, GlobeIcon, PyPIIcon } from "../Icons";
+import { useViewNavigate } from "../../hooks/useViewNavigate";
+import {
+  RadarGlyph,
+  ArticleIcon,
+  CratesIcon,
+  GitHubIcon,
+  GlobeIcon,
+  PyPIIcon,
+} from "../Icons";
 
 interface ProjectIconLinksProps {
   project: Project;
@@ -11,11 +19,13 @@ interface IconLinkItem {
   label: string;
   href: string;
   icon: React.ReactNode;
+  internal?: boolean;
 }
 
 export const ProjectIconLinks: React.FC<ProjectIconLinksProps> = ({
   project,
 }) => {
+  const viewNavigate = useViewNavigate();
   const items: IconLinkItem[] = [];
 
   if (project.url) {
@@ -54,21 +64,34 @@ export const ProjectIconLinks: React.FC<ProjectIconLinksProps> = ({
     });
   }
 
+  if (project.docsPath) {
+    items.push({
+      id: "docs",
+      label: "Documentation",
+      href: project.docsPath,
+      icon: <ArticleIcon size={21} />,
+      internal: true,
+    });
+  }
+
   return (
     <div className="bp-proj-links">
       {items.map((item) => (
         <a
           key={item.id}
           href={item.href}
-          target="_blank"
-          rel="noopener noreferrer"
+          {...(item.internal
+            ? {
+                onClick: (e: React.MouseEvent) => {
+                  e.preventDefault();
+                  viewNavigate(item.href);
+                },
+              }
+            : { target: "_blank", rel: "noopener noreferrer" })}
           className="bp-proj-icon-link"
           aria-label={item.label}
         >
-          <span className="bp-radar-ring bp-radar-1" aria-hidden="true" />
-          <span className="bp-radar-ring bp-radar-2" aria-hidden="true" />
-          <span className="bp-radar-ring bp-radar-3" aria-hidden="true" />
-          <span className="bp-social-glyph">{item.icon}</span>
+          <RadarGlyph>{item.icon}</RadarGlyph>
           <span className="bp-icon-tooltip" aria-hidden="true">
             {item.label}
           </span>

@@ -1,6 +1,6 @@
 import React from "react";
 import { PORTFOLIO } from "../../data";
-import { GitHubIcon, MailIcon, XIcon } from "../Icons";
+import { RadarGlyph, GitHubIcon, MailIcon, XIcon } from "../Icons";
 import { IdentityBlock } from "./IdentityBlock";
 import { RoleTypewriter } from "./RoleTypewriter";
 import { SECTIONS, type SectionId } from "./types";
@@ -54,12 +54,7 @@ export const SocialLinks: React.FC = () => (
       aria-label="GitHub"
       title="GitHub"
     >
-      <span className="bp-radar-ring bp-radar-1" aria-hidden="true" />
-      <span className="bp-radar-ring bp-radar-2" aria-hidden="true" />
-      <span className="bp-radar-ring bp-radar-3" aria-hidden="true" />
-      <span className="bp-social-glyph">
-        <GitHubIcon size={20} />
-      </span>
+      <RadarGlyph><GitHubIcon size={20} /></RadarGlyph>
     </a>
     <a
       href={PORTFOLIO.contact.x}
@@ -69,12 +64,7 @@ export const SocialLinks: React.FC = () => (
       aria-label="X"
       title="X"
     >
-      <span className="bp-radar-ring bp-radar-1" aria-hidden="true" />
-      <span className="bp-radar-ring bp-radar-2" aria-hidden="true" />
-      <span className="bp-radar-ring bp-radar-3" aria-hidden="true" />
-      <span className="bp-social-glyph">
-        <XIcon size={18} />
-      </span>
+      <RadarGlyph><XIcon size={18} /></RadarGlyph>
     </a>
     <a
       href={`mailto:${PORTFOLIO.contact.email}`}
@@ -82,12 +72,7 @@ export const SocialLinks: React.FC = () => (
       aria-label="Email"
       title="Email"
     >
-      <span className="bp-radar-ring bp-radar-1" aria-hidden="true" />
-      <span className="bp-radar-ring bp-radar-2" aria-hidden="true" />
-      <span className="bp-radar-ring bp-radar-3" aria-hidden="true" />
-      <span className="bp-social-glyph">
-        <MailIcon size={20} />
-      </span>
+      <RadarGlyph><MailIcon size={20} /></RadarGlyph>
     </a>
   </>
 );

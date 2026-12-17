@@ -4,15 +4,34 @@ import { motion, useAnimate, useReducedMotion } from "framer-motion";
 type IdentityMode = "name" | "handle";
 
 interface IdentityBlockProps {
-  className?: string;
+  primary?: boolean;
 }
 
 const EASE_BLOCK: [number, number, number, number] = [0.76, 0, 0.24, 1];
 const EASE_SETTLE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
-export const IdentityBlock: React.FC<IdentityBlockProps> = ({
-  className = "",
-}) => {
+const SHUTTER_POSES = {
+  handle: { enterOrigin: "left center", exitOrigin: "right center", settleX: -8 },
+  name: { enterOrigin: "right center", exitOrigin: "left center", settleX: 8 },
+};
+
+function IdentityTitle({
+  primary = true,
+  children,
+}: React.PropsWithChildren<IdentityBlockProps>) {
+  const Heading = primary ? "h1" : "div";
+  return (
+    <Heading
+      id={primary ? "page-main-heading" : undefined}
+      tabIndex={primary ? -1 : undefined}
+      className="bp-identity-heading"
+    >
+      {children}
+    </Heading>
+  );
+}
+
+export const IdentityBlock: React.FC<IdentityBlockProps> = (props) => {
   const reducedMotion = useReducedMotion() ?? false;
   const [scope, animate] = useAnimate<HTMLSpanElement>();
   const [displayed, setDisplayed] = useState<IdentityMode>("name");
@@ -45,11 +64,7 @@ export const IdentityBlock: React.FC<IdentityBlockProps> = ({
       return;
     }
 
-    const enterOrigin =
-      nextTarget === "handle" ? "left center" : "right center";
-    const exitOrigin =
-      nextTarget === "handle" ? "right center" : "left center";
-    const settleX = nextTarget === "handle" ? -8 : 8;
+    const { enterOrigin, exitOrigin, settleX } = SHUTTER_POSES[nextTarget];
 
     await Promise.all([
       animate(lead, { transformOrigin: enterOrigin }, { duration: 0 }),
@@ -99,17 +114,13 @@ export const IdentityBlock: React.FC<IdentityBlockProps> = ({
   };
 
   return (
-    <h1
-      id="page-main-heading"
-      tabIndex={-1}
-      className={`bp-identity-heading ${className}`.trim()}
-    >
+    <IdentityTitle {...props}>
       <button
         type="button"
         className="bp-identity-trigger"
         aria-label="Precious Iheanyi, hover to reveal handle sleeperunit"
-        onPointerDown={(e) => {
-          lastPointerTypeRef.current = e.pointerType;
+        onPointerDown={(event) => {
+          lastPointerTypeRef.current = event.pointerType;
         }}
         onMouseEnter={() => {
           lastPointerTypeRef.current = "mouse";
@@ -176,6 +187,6 @@ export const IdentityBlock: React.FC<IdentityBlockProps> = ({
           />
         </span>
       </button>
-    </h1>
+    </IdentityTitle>
   );
 };

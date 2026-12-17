@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 
-export type Theme = "paper" | "ink";
+type Theme = "paper" | "ink";
 
 interface ThemeContextValue {
   theme: Theme;
@@ -14,14 +14,10 @@ const STORAGE_KEY = "sleeperunit-theme";
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const [theme, setTheme] = useState<Theme>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      return saved === "ink" ? "ink" : "paper";
-    } catch {
-      return "paper";
-    }
-  });
+  // The document bootstrap applies the saved preference before first paint.
+  const [theme, setTheme] = useState<Theme>(() =>
+    document.documentElement.dataset.theme === "ink" ? "ink" : "paper",
+  );
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -45,9 +41,9 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const useTheme = (): ThemeContextValue => {
-  const ctx = useContext(ThemeContext);
-  if (!ctx) {
+  const theme = useContext(ThemeContext);
+  if (!theme) {
     throw new Error("useTheme must be used within a ThemeProvider");
   }
-  return ctx;
+  return theme;
 };
