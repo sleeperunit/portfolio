@@ -72,6 +72,13 @@ export const ProjectIconLinks: React.FC<ProjectIconLinksProps> = ({
       icon: <ArticleIcon size={21} />,
       internal: true,
     });
+  } else if (project.docsUrl) {
+    items.push({
+      id: "docs",
+      label: "Documentation",
+      href: project.docsUrl,
+      icon: <ArticleIcon size={21} />,
+    });
   }
 
   return (
