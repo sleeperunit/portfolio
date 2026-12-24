@@ -22,9 +22,11 @@ export interface Project {
   command: string;
   url?: string;
   github?: string;
+  isPrivateRepo?: boolean;
   crates?: string;
   pypi?: string;
   docsPath?: string;
+  docsUrl?: string;
   features: ProjectFeature[];
   installation?: ProjectExample[];
   usage?: ProjectExample[];
@@ -95,7 +97,7 @@ export const PORTFOLIO = {
       summary:
         "Core languages for backend services, systems programming, smart contracts, and native extensions.",
       items: ["Rust", "Python", "SQL"],
-      usedIn: ["wayfare", "subgrain", "pixel-archives", "raiku-simulator", "mapradar", "envcipher"],
+      usedIn: ["benchbook", "wayfare", "subgrain", "pixel-archives", "raiku-simulator", "mapradar", "envcipher"],
     },
     {
       id: "frameworks",
@@ -116,7 +118,7 @@ export const PORTFOLIO = {
         "Celery",
         "Git",
       ],
-      usedIn: ["wayfare", "subgrain", "pixel-archives", "raiku-simulator", "mapradar"],
+      usedIn: ["benchbook", "wayfare", "subgrain", "pixel-archives", "raiku-simulator", "mapradar"],
     },
     {
       id: "storage",
@@ -134,7 +136,7 @@ export const PORTFOLIO = {
         "SQLite",
         "Moka",
       ],
-      usedIn: ["wayfare", "subgrain", "pixel-archives", "mapradar"],
+      usedIn: ["benchbook", "wayfare", "subgrain", "pixel-archives", "mapradar"],
     },
   ] as SkillGroup[],
   experience: [
@@ -223,6 +225,39 @@ export const PORTFOLIO = {
     },
   ] as HonorItem[],
   projects: [
+    {
+      id: "benchbook",
+      name: "benchbook",
+      type: "app",
+      lead: "Encrypted, model-agnostic engineering control plane unifying canonical rules, a hybrid-search Knowledge Vault, Remote MCP, and scoped-branch coding runs.",
+      desc: "A multi-tenant engineering control plane that keeps architecture standards, portable skills, technical references, and deterministic verification gates in one encrypted workspace. Editors, CLI workflows, and private Telegram bots connect over Remote MCP and OAuth 2.1 while autonomous runs commit strictly to scoped branches with diff review.",
+      detail:
+        "Built with Python 3.14, FastAPI, async SQLAlchemy, PostgreSQL with pgvector, Cloudflare R2, and a Next.js 16 console. Account secrets, provider tokens, and uploaded Knowledge Vault files are encrypted per tenant with AES-256-GCM, and six deterministic gates verify static hygiene, OpenAPI parity, and WCAG 2.2 accessibility.",
+      tech: "Python, FastAPI, PostgreSQL, pgvector, Next.js, TypeScript, OAuth 2.1, MCP, AES-256-GCM, Docker",
+      tags: ["Python", "FastAPI", "PostgreSQL", "pgvector", "Next.js", "TypeScript", "OAuth 2.1", "MCP", "AES-256-GCM", "Docker"],
+      command: "uv run harness serve --host 0.0.0.0 --port 8000",
+      url: "https://benchbook.space",
+      docsUrl: "https://benchbook.space/docs",
+      isPrivateRepo: true,
+      features: [
+        {
+          title: "Canonical Rules and Portable Skills",
+          desc: "Serves AGENTS.md engineering invariants and 8 built-in agentskills.io packages alongside up to 25 account-owned custom Markdown or ZIP skills. Users switch between platform, custom, or combined modes across connected editors and autonomous runs.",
+        },
+        {
+          title: "Encrypted Hybrid-Search Knowledge Vault",
+          desc: "Ingests PDFs, EPUBs, Markdown guides, and public GitHub documentation into per-tenant AES-256-GCM envelope-encrypted storage on local disk or Cloudflare R2. Combines PostgreSQL full-text ranking with 1536-dimensional pgvector search via Reciprocal Rank Fusion and configurable BYO embedders.",
+        },
+        {
+          title: "Remote MCP and OAuth 2.1 Control Plane",
+          desc: "Implements a stateless JSON-RPC 2.0 Streamable HTTP MCP server with RFC 9728 and RFC 8414 discovery, dynamic client registration, and mandatory PKCE S256 consent. Exposes 10 scoped tools and 3 resources to Zed, Cursor, Antigravity, and Codex alongside personal BotFather Telegram bot control.",
+        },
+        {
+          title: "Deterministic Gates and Sandboxed Runs",
+          desc: "Runs six verification gates covering static AST complexity, frontend craft, live OpenAPI contract parity, Git conventions, native toolchains, and Playwright axe-core accessibility. Autonomous coding runs operate inside isolated sandboxes, saving encrypted diff checkpoints for explicit review before any GitHub push.",
+        },
+      ],
+    },
     {
       id: "wayfare",
       name: "wayfare",

@@ -99,13 +99,24 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       run: () => viewNavigate(`/projects/${project.id}`),
     }));
 
-    const docs: PaletteItem[] = GUIDES.map(({ projectId, project, page, path }) => ({
-      id: `doc-${projectId}-${page.id}`,
-      group: "Documentation",
-      label: `${project.name}: ${page.title}`,
-      meta: path,
-      run: () => viewNavigate(path),
-    }));
+    const docs: PaletteItem[] = [
+      ...PORTFOLIO.projects
+        .filter((project) => Boolean(project.docsUrl) && !project.docsPath)
+        .map((project) => ({
+          id: `doc-${project.id}-external`,
+          group: "Documentation" as const,
+          label: `${project.name}: Documentation`,
+          meta: "EXTERNAL",
+          run: () => window.open(project.docsUrl, "_blank", "noopener"),
+        })),
+      ...GUIDES.map(({ projectId, project, page, path }) => ({
+        id: `doc-${projectId}-${page.id}`,
+        group: "Documentation" as const,
+        label: `${project.name}: ${page.title}`,
+        meta: path,
+        run: () => viewNavigate(path),
+      })),
+    ];
 
     const actions: PaletteItem[] = [
       {
@@ -151,7 +162,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     if (!q) {
       return items.filter(
         (item) =>
-          item.group !== "Documentation" || item.id.endsWith("-overview"),
+          item.group !== "Documentation" ||
+          item.id.endsWith("-overview") ||
+          item.id.endsWith("-external"),
       );
     }
     return items.filter(

@@ -1,5 +1,6 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
 import { Link, Navigate, useLocation, useParams } from "react-router-dom";
+import { PORTFOLIO } from "../data";
 import { findGuide, GUIDES, PROJECTS, type Guide } from "../docsData";
 import { SITE_URL, useDocumentMeta } from "../hooks/useDocumentMeta";
 import { BlueprintPageShell } from "../components/blueprint/BlueprintPageShell";
@@ -45,8 +46,25 @@ function useGuideMeta({ projectId, project, page, path }: Guide) {
 
 function GuideIndex({ current }: { current: Guide }) {
   const [expanded, setExpanded] = useState<string | null>(current.projectId);
+  const externalDocsProjects = PORTFOLIO.projects.filter(
+    (project) => Boolean(project.docsUrl) && !project.docsPath,
+  );
   return (
     <nav className="bp-docs-index" aria-label="Documentation index">
+      {externalDocsProjects.map((project) => (
+        <div key={project.id}>
+          <a
+            href={project.docsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="bp-spine-toc-btn"
+          >
+            <span className="bp-spine-bullet" aria-hidden="true" />
+            {formatExternalGuideLabel(project.name)}
+            <span className="bp-docs-external" aria-hidden="true">EXT</span>
+          </a>
+        </div>
+      ))}
       {PROJECTS.map(([projectId, project]) => {
         const open = expanded === projectId;
         const active = current.projectId === projectId;
@@ -130,6 +148,11 @@ function PagerLink({ guide, direction }: PagerLinkProps) {
       </span>
     </Link>
   );
+}
+
+function formatExternalGuideLabel(rawName: string): string {
+  if (!rawName) return rawName;
+  return rawName.charAt(0).toUpperCase() + rawName.slice(1);
 }
 
 function guideScrollTop() {

@@ -129,6 +129,9 @@ export const ProjectPlateBody: React.FC<{
       <div className="bp-plate-header">
         <div className="bp-plate-header-left">
           <span className="bp-kicker">Project</span>
+          {project.isPrivateRepo && (
+            <span className="bp-plate-visibility">Private repository</span>
+          )}
         </div>
         <FoldBackButton onClose={onClose} label={backLabel} />
       </div>
