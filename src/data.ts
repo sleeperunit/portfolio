@@ -324,10 +324,12 @@ export const PORTFOLIO = {
       type: "app",
       lead: "Shared pixel canvas with live Solana escrow and NFT minting.",
       desc: "A collaborative pixel art platform built on Solana. Multiple users paint on a shared canvas in real time, compete for ownership through on-chain bidding, and mint completed boards as NFTs.",
+      detail:
+        "Built with a Rust and Axum backend (SeaORM, PostgreSQL, Redis, and Moka) deployed on Google Cloud Run and a Vite and React 19 frontend on Vercel, coordinated by an Anchor escrow program on Solana.",
       tech: "Rust, Solana, Anchor, Axum, PostgreSQL, Redis, WebSockets",
       tags: ["Rust", "Solana", "Anchor", "Axum", "PostgreSQL", "Redis", "WebSockets"],
-      command: "cargo run --release --bin pixel-archives-backend",
-      url: "https://pixel-archives.art",
+      command: "cargo run --release --bin pixel_archives",
+      url: "https://pixel-archives.vercel.app",
       github: "https://github.com/pixel-archives-org",
       docsPath: "/docs/pixel-archives/overview",
       features: [

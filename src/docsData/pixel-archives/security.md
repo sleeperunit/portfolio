@@ -23,10 +23,10 @@ The backend exposes a JSON-RPC 2.0 API.
 
 ### Ed25519 Authentication
 Wallet authentication does not use vulnerable "sign this static message" patterns.
-The frontend must request a timestamped cryptographic challenge from the server, sign it using their Ed25519 keypair, and submit the signature. The server verifies the signature against the public key and issues an HttpOnly JWT cookie.
+The frontend must request a timestamped cryptographic challenge from the server, sign it using their Ed25519 keypair, and submit the signature. The server verifies the signature against the public key and issues `HttpOnly` JWT cookies (`SameSite=None; Secure; Partitioned` over HTTPS for cross-origin Vercel and Cloud Run deployments), while the client automatically triggers silent token rotation on `Unauthorized` (`-32020`) and `TokenExpired` (`-32021`) responses.
 
 ### Rate Limiting
-To prevent DDoS attacks and spam, an Axum middleware backed by Redis enforces strict rate limits per IP and per User Account:
+To prevent DDoS attacks and spam, an Axum middleware backed by Redis enforces strict rate limits per authenticated user account or per client IP (resolving `X-Forwarded-For` behind Cloud Run):
 - **Authentication**: 10 requests per minute.
 - **Pixel Operations**: 30 requests per minute.
 - **Canvas Operations**: 5 requests per minute.
