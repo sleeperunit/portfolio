@@ -24,13 +24,12 @@ The WebSocket server implements:
 The Axum server utilizes two tiers of caching to prevent PostgreSQL bottlenecks and RPC rate-limits.
 
 ### Redis (Distributed Cache)
-- **Canvas Metadata**: Cached with a 10-minute TTL.
-- **Pixel Data**: Cached with a 5-minute TTL.
-- Ensures horizontally scaled backend instances share the same state view.
+- **Canvas Metadata**: Cached with a 5-minute medium TTL (`300s`) and 2-minute short TTL (`120s`) depending on mutation volatility.
+- **Rate Limits and Pixel Locks**: Backed by atomic Redis keys so Cloud Run instances enforce consistent rate limits and concurrent cell locks.
 
 ### Moka (In-Memory Cache)
-- Used for hot data: application configurations, WebSocket connection pools, and rate-limit counters.
-- Provides nanosecond access times, avoiding the network hop to Redis for every single incoming message.
+- Caches hot canvas metadata (`15s` to `30s` TTL) and pixel grids (`5s` to `10s` TTL) directly in memory ahead of Redis.
+- Absorbs repeated read bursts at nanosecond latency without adding a network hop to Redis or PostgreSQL.
 
 ## Database Tuning
 
