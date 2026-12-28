@@ -28,4 +28,4 @@ npm test
 npm run build
 ```
 
-SPA routing is configured in `pxxl.toml`.
+SPA routing is configured in `vercel.json` and `nginx.conf.template`.
